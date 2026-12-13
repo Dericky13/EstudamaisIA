@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EstudaMais IA</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e14">
 <style>
   :root{--papel:#fbfaf6;--tinta:#1d2b4f;--tinta-suave:#5b6585;--linha:#d9d6ca;--marca-texto:#ffe66b;--verde:#1f7a4d;--vermelho:#b3382c;--card:#fff}
   *{box-sizing:border-box}
@@ -72,26 +74,36 @@
   .player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;margin:8px 0}
   .ver{font:inherit;font-size:.85rem;cursor:pointer;border:1.5px solid var(--tinta);background:#fff;color:var(--tinta);border-radius:6px;padding:1px 8px;margin-left:6px}
   @media(max-width:560px){.barra-linha{grid-template-columns:1fr;gap:2px}}
+  /* ===== Tema escuro ===== */
+  :root{--papel:#0b0e14;--tinta:#e8ebf3;--tinta-suave:#9aa4ba;--linha:#262d3d;--marca-texto:#ffe66b;--verde:#2f9e6a;--vermelho:#ff7a6b;--card:#151a24;--campo:#0f131b;--borda:#364058}
+  body{background:var(--papel);color:var(--tinta)}
+  h1 span{color:#111}
+  nav{border-bottom:1px solid var(--linha)}
+  nav button[aria-selected="true"]{background:var(--marca-texto);color:#111;font-weight:600}
+  select,.envio input{background:var(--campo);color:var(--tinta);border-color:var(--borda)}
+  .opcao,.plano-bloco{background:var(--card)}
+  .gerar,.envio button{background:var(--marca-texto);color:#111;font-weight:600}
+  .msg.user{background:#25304a;color:#fff}
+  .msg.bot{background:var(--card);border-color:var(--linha)}
+  .rapidas button,.ver{background:var(--campo);color:var(--tinta);border-color:var(--borda)}
+  .rapidas button:hover,.ver:hover{border-color:var(--marca-texto)}
+  .links a,.msg a,.plano-bloco a{color:#8ab4ff}
+  .chip{color:#111}
+  .exemplo{background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:10px 12px;margin:10px 0}
+  .exemplo em{color:var(--marca-texto);font-style:normal}
+  .envio input::placeholder{color:var(--tinta-suave)}
 </style>
 </head>
 <body>
 <header>
   <h1>Estuda<span>Mais</span> IA</h1>
-  <p class="sub">Materiais de estudo recomendados para cada aluno.</p>
+  <p class="sub">Seu assistente de estudos para as matérias do curso.</p>
   <nav role="tablist">
-    <button role="tab" id="aba-aluno" aria-selected="true">Aluno</button>
+    <button role="tab" id="aba-assistente" aria-selected="true">Assistente</button>
     <button role="tab" id="aba-estudo" aria-selected="false">Meu estudo</button>
-    <button role="tab" id="aba-assistente" aria-selected="false">Assistente</button>
-    <button role="tab" id="aba-prof" aria-selected="false">Professor</button>
   </nav>
 </header>
 <main>
-  <section id="tela-aluno">
-    <div class="linha-aluno"><label for="seletor">Aluno</label><select id="seletor"></select></div>
-    <div class="perfil" id="perfil"></div>
-    <h2>Recomendados para você</h2>
-    <div id="lista"></div>
-  </section>
     <section id="tela-estudo" hidden>
     <h2>Quais matérias estão difíceis para você?</h2>
     <p class="meta">Marque os assuntos e diga em que ponto você está. O sistema monta um plano com dicas e materiais.</p>
@@ -101,18 +113,14 @@
       <button class="gerar" id="gerar-plano">Montar meu plano</button></div>
     <div id="plano"></div>
   </section>
-  <section id="tela-assistente" hidden>
+  <section id="tela-assistente">
     <h2>Assistente de estudos</h2>
-    <p class="meta">Conte qual assunto está difícil, do seu jeito. Ex.: “tenho dificuldade em geometria e prefiro vídeo”. O assistente roda no seu navegador: ele reconhece o assunto (mesmo com errinhos de digitação), o formato e o seu nível, e usa o modelo de recomendação para ordenar os materiais. Não é um chatbot de conversa livre.</p>
+    <p class="meta">Conte qual assunto está difícil, do seu jeito. Ex.: “tenho dificuldade em geometria”. O assistente roda no seu navegador e não é um chatbot de conversa livre.</p>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="rapidas" id="rapidas"></div>
     <div class="envio"><input id="msg" type="text" placeholder="Escreva aqui..." aria-label="Sua mensagem"><button id="enviar">Enviar</button></div>
   </section>
-  <section id="tela-prof" hidden>
-    <h2>Assuntos com mais dificuldade na escola</h2><div id="assuntos"></div>
-    <h2>Materiais mais bem avaliados</h2><div id="melhores"></div>
-  </section>
-  <p class="aviso">A IA apenas sugere materiais; quem decide é o aluno. Suas avaliações ficam salvas só neste navegador. <button class="reset" id="reset">Restaurar dados originais</button></p>
+  <p class="aviso">A IA apenas sugere; quem decide é você.</p>
 </main>
 
 <script>
@@ -401,6 +409,7 @@ function detectarAssuntos(msg) {
 }
 function detectarFormato(msg) {
   const n = norm(msg).replace(/de texto/g, " ");
+  if (/um pouco de cada|tanto faz|qualquer (um|formato)|todos os formatos/.test(n)) return "qualquer";
   const achados = [];
   if (/\b(video|videos|videoaula|videoaulas|assistir)\b/.test(n)) achados.push("vídeo");
   if (/\b(resumo|resumos|texto|textos|ler|apostila)\b/.test(n)) achados.push("texto");
@@ -426,6 +435,10 @@ function responder(msg, ctx) {
     if (/como estudar|dica|prova|foco|concentr|organizar|rotina|procrastin|memoriz/.test(n)) return { tipo: "dicas", disciplinas: ds };
     if (ds.length) return { tipo: "menu", disciplinas: ds, itens: listaAssuntos().filter(a => ds.includes(a.disciplina)) };
     return { tipo: "nao-entendi", consulta: msg };
+  }
+  if (!usouContexto && !formato) {
+    const nvp = nivel || "intermediário";
+    return { tipo: "pergunta-formato", assuntos: A, nivel: nvp, ctx: { assuntos: A, formato: null, nivel: nvp } };
   }
   const f = formato || (usouContexto ? ctx.formato : null) || "qualquer", nv = nivel || (usouContexto ? ctx.nivel : null) || "intermediário";
   const plano = montarPlano(A.map(a => ({ assunto: a, nivel: nv })), f);
@@ -454,6 +467,66 @@ function urlBusca(formato, consulta) {
   if (formato === "texto") return "https://www.google.com/search?q=" + e(consulta + " resumo");
   return "https://www.google.com/search?q=" + e(consulta + " exercícios resolvidos");
 }
+// ---- Exemplos rápidos por assunto: [enunciado, resolução] ----
+const EXEMPLOS = {
+ "Funções": ["Se f(x) = 2x + 3, quanto vale f(4)?", "Troque x por 4: 2·4 + 3 = 11."],
+ "Geometria": ["Qual a área de um retângulo de 5 cm por 3 cm?", "Área = base × altura = 5 × 3 = 15 cm²."],
+ "Estatística": ["As notas de um aluno foram 6, 8 e 10. Qual a média?", "(6 + 8 + 10) ÷ 3 = 8."],
+ "Trigonometria": ["Num triângulo retângulo com hipotenusa 10 e ângulo de 30°, quanto mede o cateto oposto?", "sen 30° = 1/2, então cateto oposto = 10 × 1/2 = 5."],
+ "Matrizes e determinantes": ["Qual o determinante da matriz [[2, 3], [1, 4]]?", "Diagonal principal menos secundária: 2·4 − 3·1 = 5."],
+ "Probabilidade": ["Ao lançar um dado, qual a chance de sair um número par?", "Favoráveis: 2, 4 e 6 (3 casos) de 6 possíveis: 3/6 = 1/2."],
+ "Análise combinatória": ["De quantas formas 3 pessoas podem formar uma fila?", "3! = 3 × 2 × 1 = 6 formas."],
+ "Interpretação de texto": ["Em “O dia estava tão quente que o asfalto parecia derreter”, o que o autor mostra?", "Um exagero para destacar o calor intenso."],
+ "Gramática": ["“Os alunos chegou” ou “Os alunos chegaram”?", "O verbo concorda com o sujeito no plural: “chegaram”."],
+ "Literatura brasileira": ["Qual a ideia central do Romantismo?", "Valorizar emoção, natureza e idealização do amor. Um autor: José de Alencar."],
+ "Redação e argumentação": ["Como montar uma tese e um argumento?", "Tese: o celular em sala atrapalha a atenção. Argumento: as notificações interrompem a concentração, e voltar ao assunto toma tempo."],
+ "Sintaxe": ["Em “Os alunos estudaram”, quem é o sujeito e o predicado?", "Sujeito: “Os alunos”. Predicado: “estudaram”."],
+ "Lógica": ["Como saber se um número é par?", "Se o resto da divisão por 2 for 0, é par; senão, é ímpar."],
+ "Python": ["O que o código idade = 16 e print(idade + 1) mostra?", "Mostra 17: a variável guarda 16 e o print exibe o valor mais 1."],
+ "Banco de Dados": ["O que faz SELECT nome FROM alunos WHERE turma = 'INF-2A';?", "Busca os nomes dos alunos da turma INF-2A."],
+ "HTML e CSS": ["O que faz <h1 style=\"color: red\">Olá</h1>?", "Mostra o título “Olá” em vermelho."],
+ "JavaScript": ["O que faz document.getElementById('titulo').textContent = 'Oi'?", "Troca o texto do elemento com id “titulo” para “Oi”."],
+ "Servidor e APIs": ["O que acontece quando o navegador acessa a rota /alunos de um servidor Flask?", "O servidor responde com a lista de alunos, em geral em JSON."],
+ "Requisitos de software": ["Qual a diferença entre requisito funcional e não funcional?", "Funcional: “o aluno busca materiais por assunto”. Não funcional: “a busca responde em menos de 2 segundos”."],
+ "Diagramas UML": ["O que mostra um diagrama de casos de uso?", "Os atores (ex.: Aluno) ligados ao que fazem no sistema (ex.: Buscar material)."],
+ "Modelagem de dados": ["Como relacionar Aluno e Avaliação?", "Um aluno faz várias avaliações, e cada avaliação é de um aluno: relação um para muitos."],
+ "Metodologias ágeis": ["Como o Scrum organiza o trabalho?", "Em sprints curtos (de 1 a 4 semanas); no fim de cada um o time mostra o que ficou pronto."],
+ "Planejamento de projeto": ["Qual a diferença entre objetivo geral e específico?", "Geral: “criar um site que recomenda materiais”. Específico: “cadastrar 50 materiais”."],
+ "Apresentação do projeto": ["Como organizar 5 minutos de apresentação?", "Problema, solução, demonstração, resultados e próximos passos."],
+ "Git e GitHub": ["Como salvar e enviar uma mudança?", "git add . → git commit -m \"Cria página inicial\" → git push."],
+ "Aprendizado de máquina": ["Como um modelo aprende a detectar spam?", "Treina com e-mails já marcados como spam ou não e depois classifica e-mails novos."],
+ "Ética e riscos da IA": ["O que é viés em uma IA?", "Se ela foi treinada só com dados de um grupo, pode errar ou discriminar outros grupos."],
+ "Sistemas de recomendação": ["Como um sistema sugere materiais?", "Se dois alunos avaliaram bem os mesmos vídeos, sugere a um deles o que só o outro viu."],
+ "Tempos verbais em inglês": ["Como diferenciar presente e passado simples?", "Present: “She studies every day.” Past: “She studied yesterday.”"],
+ "Vocabulário e leitura em inglês": ["O que é um falso cognato?", "“Actually” parece “atualmente”, mas significa “na verdade”."],
+ "Inglês técnico de informática": ["Como dizer “banco de dados” e “clique no botão” em inglês?", "Database e “Click the button”."],
+ "Cinemática": ["Um carro percorre 120 km em 2 h. Qual a velocidade média?", "120 ÷ 2 = 60 km/h."],
+ "Eletricidade": ["Pela Lei de Ohm (V = R·I), qual a tensão com R = 10 Ω e I = 2 A?", "V = 10 × 2 = 20 V."],
+ "Soluções e concentração": ["Se 20 g de sal formam 0,5 L de solução, qual a concentração?", "20 ÷ 0,5 = 40 g/L."],
+ "Termoquímica": ["Qual a diferença entre reação exotérmica e endotérmica?", "Exotérmica libera calor (ΔH negativo); endotérmica absorve calor (ΔH positivo)."],
+ "Cinética química": ["Por que um comprimido efervescente triturado reage mais rápido?", "A superfície de contato aumenta, então a reação fica mais veloz."],
+ "Equilíbrio químico": ["Quando um sistema chega ao equilíbrio?", "Quando as velocidades das reações direta e inversa ficam iguais."],
+ "Classificação dos seres vivos": ["Como classificar um cachorro?", "Reino Animalia, filo Chordata."],
+ "Vírus, bactérias e protozoários": ["Antibiótico funciona contra vírus?", "Não: antibióticos combatem bactérias, não vírus."],
+ "Botânica": ["Qual a equação resumida da fotossíntese?", "Gás carbônico + água + luz → glicose + oxigênio."],
+ "Fisiologia humana": ["Qual o caminho do ar no sistema respiratório?", "Nariz, faringe, laringe, traqueia, brônquios e alvéolos, onde ocorre a troca de gases."],
+ "Esportes coletivos": ["Quantos toques cada equipe pode dar na bola no vôlei?", "Até 3 toques antes de passar a bola para o outro lado (sem contar o bloqueio)."],
+ "Saúde e qualidade de vida": ["Qual a diferença entre exercício aeróbico e de força?", "Aeróbico: caminhada rápida ou corrida. Força: flexões e agachamentos."],
+ "Jogos, ginástica e dança": ["O que é um jogo cooperativo?", "Um jogo em que o grupo todo trabalha junto para alcançar a mesma meta."],
+ "Geopolítica e globalização": ["O que é o Mercosul?", "Um bloco econômico da América do Sul que facilita o comércio entre seus países."],
+ "População e demografia": ["O que indica uma pirâmide etária de base larga?", "População jovem e muitos nascimentos."],
+ "Urbanização": ["O que é conurbação?", "Quando duas cidades crescem tanto que se encontram, formando uma área contínua."],
+ "Clima e meio ambiente": ["Qual a relação entre efeito estufa e aquecimento global?", "O efeito estufa natural mantém a Terra aquecida; o excesso de gases como CO₂ intensifica o aquecimento."],
+ "Brasil Colônia": ["O que foram as capitanias hereditárias?", "Faixas de terra em que o Brasil foi dividido a partir de 1534 e entregues a donatários."],
+ "Revolução Industrial": ["Onde e quando começou?", "Na Inglaterra, no século XVIII, com a máquina a vapor e a produção em fábricas."],
+ "Revolução Francesa": ["Qual fato simboliza o início da revolução?", "A Queda da Bastilha, em 1789."],
+ "Brasil Império": ["Quando começou e quando terminou o Império?", "Começou com a Independência (1822) e terminou com a Proclamação da República (1889)."]
+};
+function materiaisDoFormato(assunto, formato, nivel) {
+  const alvo = ORD_NIVEL[nivel] !== undefined ? ORD_NIVEL[nivel] : 1;
+  return materiais.filter(m => m.assunto === assunto && m.formato === formato)
+    .sort((a, b) => Math.abs(ORD_NIVEL[a.nivel] - alvo) - Math.abs(ORD_NIVEL[b.nivel] - alvo));
+}
 /*FIM-MODELO*/
 
 // ================= Interface =================
@@ -462,16 +535,13 @@ const $ = id => document.getElementById(id);
 const esc = t => { const d = document.createElement("div"); d.textContent = String(t); return d.innerHTML; };
 
 function mostrarAba(nome) {
-  ["aluno", "estudo", "assistente", "prof"].forEach(n => {
+  ["estudo", "assistente"].forEach(n => {
     $("tela-" + n).hidden = n !== nome;
     $("aba-" + n).setAttribute("aria-selected", n === nome);
   });
-  if (nome === "prof") carregarProfessor();
 }
-$("aba-aluno").onclick = () => mostrarAba("aluno");
 $("aba-estudo").onclick = () => mostrarAba("estudo");
 $("aba-assistente").onclick = () => { mostrarAba("assistente"); $("msg").focus(); };
-$("aba-prof").onclick = () => mostrarAba("prof");
 
 $("opcoes-estudo").innerHTML = listaAssuntos().map((a, i, todos) => `
   ${i === 0 || todos[i - 1].disciplina !== a.disciplina ? `<h3 class="grupo-disc">${esc(a.disciplina)}</h3>` : ""}<div class="opcao"><input type="checkbox" id="ck${i}" data-assunto="${esc(a.assunto)}">
@@ -484,79 +554,39 @@ $("gerar-plano").onclick = () => {
   const itens = [...document.querySelectorAll("#opcoes-estudo input:checked")].map(ck =>
     ({ assunto: ck.dataset.assunto, nivel: $("nv" + ck.id.slice(2)).value }));
   if (!itens.length) { $("plano").innerHTML = `<div class="vazio">Marque pelo menos um assunto.</div>`; return; }
-  const plano = montarPlano(itens, $("formato-estudo").value);
+  const fmtEstudo = $("formato-estudo").value;
+  const plano = montarPlano(itens, fmtEstudo);
   const total = plano.reduce((s, b) => s + b.minutos, 0);
   $("plano").innerHTML = `<h2>Seu plano de estudo</h2><p class="meta">Ordem sugerida: do assunto em que você está mais perdido para o mais tranquilo. Tempo total dos materiais: cerca de ${total} min.</p>` +
     plano.map((b, i) => `
     <article class="plano-bloco">
       <h3>${i + 1}. ${esc(b.assunto)} <span class="meta">(${esc(b.disciplina)})</span></h3>
       <h4>Como estudar</h4><ul>${b.dicas.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-      ${htmlRecursos(b.assunto)}
-      <h4>Mais materiais indicados</h4><ul>${b.materiais.map(m => `<li>${esc(m.titulo)} <span class="meta">· ${esc(m.formato)} · ${esc(m.nivel)} · ${m.duracao_min} min</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul>
+      ${htmlRecursos(b.assunto, fmtEstudo)}
+      <h4>${tituloMateriais(fmtEstudo)}</h4><ul>${listaMateriais(b, fmtEstudo).map(m => `<li>${esc(m.titulo)} <span class="meta">· ${esc(m.formato)} · ${esc(m.nivel)} · ${m.duracao_min} min</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul>
     </article>`).join("") +
     `<div class="plano-bloco"><h3>Dicas para qualquer assunto</h3><ul>${DICAS_GERAIS.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>
      <p class="meta">As dicas são regras escritas pela equipe; os materiais são ordenados pelo modelo, com base no seu nível, no seu formato preferido e nas avaliações dos alunos.</p>`;
 };
 
-$("seletor").innerHTML = alunos.map(a => `<option value="${esc(a.aluno_id)}">${esc(a.nome)} (${esc(a.turma)})</option>`).join("");
-
-function carregarAluno() {
-  const id = $("seletor").value, p = perfil(id), recs = recomendar(id);
-  const chips = p.dificuldades.length
-    ? p.dificuldades.map(d => `<span class="chip">${esc(d.assunto)} · ${f1(d.nota)}</span>`).join("")
-    : "Nenhuma dificuldade encontrada.";
-  $("perfil").innerHTML = `Formato preferido: <strong>${esc(p.formato_preferido)}</strong><br>Assuntos para reforçar: ${chips}`;
-  $("lista").innerHTML = recs.length ? recs.map(m => `
-    <article class="material">
-      <h3>${esc(m.titulo)}</h3>
-      <div class="meta">${esc(m.disciplina)} · ${esc(m.formato)} · ${esc(m.nivel)} · ${m.duracao_min} min</div>
-      <p class="motivo">${esc(m.motivo)}</p>
-      <div class="acoes">
-        <button class="util" data-id="${m.material_id}" data-nota="5">Foi útil</button>
-        <button class="nao" data-id="${m.material_id}" data-nota="1">Não ajudou</button>
-      </div>
-    </article>`).join("") : `<div class="vazio">Você já usou todos os materiais disponíveis.</div>`;
-}
-$("seletor").onchange = carregarAluno;
-$("lista").onclick = ev => {
-  const b = ev.target.closest("button[data-id]"); if (!b) return;
-  registrar($("seletor").value, Number(b.dataset.id), Number(b.dataset.nota));
-  carregarAluno();
-};
-function carregarProfessor() {
-  const d = painelProfessor();
-  $("assuntos").innerHTML = d.assuntos.map(a => `
-    <div class="barra-linha"><span>${esc(a.assunto)} <span class="meta">(${esc(a.disciplina)})</span></span>
-    <div class="barra"><div class="${a.media < 6 ? "baixa" : ""}" style="width:${a.media * 10}%"></div></div>
-    <span>média ${f1(a.media)} · ${a.dificuldade} alunos</span></div>`).join("");
-  $("melhores").innerHTML = d.melhores.length
-    ? `<table><tr><th>Material</th><th>Formato</th><th>Média</th><th>Avaliações</th></tr>` +
-      d.melhores.map(m => `<tr><td>${esc(m.titulo)}</td><td>${esc(m.formato)}</td><td>${f1(m.media)}</td><td>${m.n}</td></tr>`).join("") + `</table>`
-    : `<div class="vazio">Ainda não há avaliações suficientes.</div>`;
-}
-$("reset").onclick = () => {
-  try { localStorage.removeItem(CHAVE); } catch (e) {}
-  interacoes = DADOS.interacoes.map(x => ({ ...x }));
-  carregarAluno(); if (!$("tela-prof").hidden) carregarProfessor();
-};
-carregarAluno();
 
 // ---- Recursos reais na interface ----
 const ROTULO_BUSCA = { "vídeo": "ver videoaulas", "texto": "ver resumos", "exercício": "ver exercícios" };
 function linkMaterial(m, assunto) {
   return `<a href="${urlBusca(m.formato, assunto + " " + m.disciplina)}" target="_blank" rel="noopener">${ROTULO_BUSCA[m.formato]}</a>`;
 }
-function htmlRecursos(assunto) {
-  const diretos = RECURSOS[assunto] || [];
-  const q = assunto;
+function tituloMateriais(f) { return { "vídeo": "Vídeos para assistir", "texto": "Textos para ler", "exercício": "Exercícios para praticar" }[f] || "Mais materiais indicados"; }
+function listaMateriais(b, f) { return f === "qualquer" ? b.materiais : materiaisDoFormato(b.assunto, f, b.nivel); }
+function htmlRecursos(assunto, formato = "qualquer") {
+  const todos = RECURSOS[assunto] || [];
+  const diretos = formato === "qualquer" ? todos : todos.filter(r => r.tipo === formato);
   let h = "";
   if (diretos.length) h += `<h4>Para abrir agora</h4><ul>` + diretos.map(r => `<li>${r.tipo === "vídeo" ? "Vídeo" : "Texto"}:
     <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="meta">(${esc(r.fonte)})</span>
     ${r.embed ? `<button class="ver" data-embed="${esc(r.embed)}">Assistir aqui</button><div class="player"></div>` : ""}</li>`).join("") + `</ul>`;
-  h += `<div class="links">Procurar mais:
-    <a href="${urlBusca("vídeo", q)}" target="_blank" rel="noopener">Videoaulas</a>
-    <a href="${urlBusca("texto", q)}" target="_blank" rel="noopener">Resumos</a>
-    <a href="${urlBusca("exercício", q)}" target="_blank" rel="noopener">Exercícios resolvidos</a></div>`;
+  const rot = { "vídeo": "Videoaulas", "texto": "Resumos", "exercício": "Exercícios resolvidos" };
+  const formatos = formato === "qualquer" ? ["vídeo", "texto", "exercício"] : [formato];
+  h += `<div class="links">Procurar mais: ${formatos.map(f => `<a href="${urlBusca(f, assunto)}" target="_blank" rel="noopener">${rot[f]}</a>`).join("")}</div>`;
   return h;
 }
 document.addEventListener("click", ev => {
@@ -583,6 +613,14 @@ function htmlResposta(r) {
     return `<p>Olá! Me diga qual assunto está difícil para você, por exemplo: “tenho dificuldade em geometria”.</p>`;
   const disc = [...new Set(listaAssuntos().map(a => a.disciplina))];
   const botoes = nomes => `<div class="rapidas">${nomes.map(x => `<button data-a="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  if (r.tipo === "pergunta-formato") {
+    let h = `<p>Certo, vamos trabalhar <strong>${r.assuntos.map(esc).join(", ")}</strong>. Um exemplo rápido para começar:</p>`;
+    r.assuntos.slice(0, 3).forEach(a => { const ex = EXEMPLOS[a]; if (ex) h += `<div class="exemplo"><strong>${esc(a)}</strong><br>${esc(ex[0])}<br><em>→ ${esc(ex[1])}</em></div>`; });
+    h += `<p>Como você prefere aprender?</p><div class="rapidas">` +
+      [["Vídeos", "quero só vídeos"], ["Exercícios", "quero só exercícios"], ["Textos", "quero só textos"], ["Um pouco de cada", "quero um pouco de cada"]]
+        .map(([t, m]) => `<button data-m="${esc(m)}">${t}</button>`).join("") + `</div>`;
+    return h;
+  }
   if (r.tipo === "obrigado") return `<p>De nada! Se quiser estudar outro assunto, é só dizer.</p>`;
   if (r.tipo === "ajuda")
     return `<p>Eu conheço assuntos de ${disc.length} disciplinas. Escolha uma ou escreva o assunto, como “tenho dificuldade em trigonometria”.</p>${botoes(disc)}`;
@@ -595,13 +633,13 @@ function htmlResposta(r) {
   if (r.tipo === "nao-entendi")
     return `<p>Não reconheci o assunto. Eu conheço estas disciplinas, escolha uma:</p>${botoes(disc)}
       <p>Se for outro assunto, você pode procurar na internet:</p>${links(r.consulta)}`;
-  const fmt = r.formato === "qualquer" ? "mostrar vários formatos" : `priorizar ${r.formato === "texto" ? "textos" : r.formato + "s"}`;
+  const fmt = r.formato === "qualquer" ? "mostrar vários formatos" : `mostrar só ${r.formato === "texto" ? "textos" : r.formato === "exercício" ? "exercícios" : "vídeos"}`;
   let h = `<p>${r.usouContexto ? "Certo, ajustei o plano." : "Entendi."} Assunto${r.assuntos.length > 1 ? "s" : ""}: <strong>${r.assuntos.map(esc).join(", ")}</strong>. Vou considerar o nível <strong>${esc(r.nivel)}</strong> e ${fmt}.</p>`;
   r.plano.forEach(b => {
     h += `<div class="bloco-ia"><h3>${esc(b.assunto)} <span class="meta">(${esc(b.disciplina)})</span></h3>
       <h4>Como estudar</h4><ul>${b.dicas.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-      ${htmlRecursos(b.assunto)}
-      <h4>Mais materiais indicados</h4><ul>${b.materiais.map(m => `<li>${VERBO[m.formato]}: ${esc(m.titulo)} <span class="meta">(${esc(m.nivel)}, ${m.duracao_min} min)</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul></div>`;
+      ${htmlRecursos(b.assunto, r.formato)}
+      <h4>${tituloMateriais(r.formato)}</h4><ul>${listaMateriais(b, r.formato).map(m => `<li>${VERBO[m.formato]}: ${esc(m.titulo)} <span class="meta">(${esc(m.nivel)}, ${m.duracao_min} min)</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul></div>`;
   });
   h += `<div class="como">Como o assistente decidiu: reconheceu o assunto pelas palavras da sua mensagem e ordenou os materiais pelo nível, pelo formato e pelas avaliações dos alunos (mesmo modelo do sistema). As dicas de estudo são regras escritas pela equipe.</div>`;
   return h;
@@ -610,7 +648,7 @@ function enviar(texto) {
   texto = texto.trim(); if (!texto) return;
   adicionar("user", esc(texto));
   const r = responder(texto, ctxChat);
-  if (r.tipo === "plano") ctxChat = r.ctx;
+  if (r.ctx) ctxChat = r.ctx;
   adicionar("bot", htmlResposta(r));
   $("rapidas").innerHTML = r.tipo === "plano"
     ? ["Só vídeos", "Só exercícios", "Só textos", "Não entendo nada", "Quero desafios"].map(t => `<button>${t}</button>`).join("") : "";
@@ -625,7 +663,7 @@ adicionar("bot", `<p>Oi! Eu sou o assistente do EstudaMais. Me diga qual assunto
 $("rapidas").innerHTML = ["Tenho dificuldade em trigonometria", "Não entendo nada de html, prefiro vídeo", "Como estudar para a prova de química?", "O que você sabe?"]
   .map(t => `<button>${t}</button>`).join("");
 $("rapidas").onclick = ev => { const b = ev.target.closest("button"); if (b) enviar(FRASES[b.textContent] || b.textContent); };
-$("chat").onclick = ev => { const b = ev.target.closest("button[data-a]"); if (b) enviar(b.dataset.a); };
+$("chat").onclick = ev => { const b = ev.target.closest("button[data-a], button[data-m]"); if (b) enviar(b.dataset.m || b.dataset.a); };
 }
 </script>
 </body>
