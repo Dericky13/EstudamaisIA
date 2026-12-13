@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EstudaMais IA</title>
+<style>
+  :root{--papel:#fbfaf6;--tinta:#1d2b4f;--tinta-suave:#5b6585;--linha:#d9d6ca;--marca-texto:#ffe66b;--verde:#1f7a4d;--vermelho:#b3382c;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--papel);color:var(--tinta);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
+  header,main{max-width:860px;margin:0 auto;padding:0 20px}
+  header{padding-top:28px}
+  h1{font-family:Georgia,"Iowan Old Style",serif;font-size:2rem;margin:0}
+  h1 span{background:var(--marca-texto);padding:0 .25em}
+  .sub{color:var(--tinta-suave);margin:4px 0 14px}
+  .faixa{background:#eef1fa;border:1px solid var(--linha);border-radius:6px;padding:8px 12px;font-size:.88rem;color:var(--tinta-suave);margin-bottom:16px}
+  nav{display:flex;gap:6px;border-bottom:2px solid var(--tinta)}
+  nav button{border:0;background:transparent;font:inherit;cursor:pointer;padding:10px 16px;color:var(--tinta-suave);border-radius:8px 8px 0 0}
+  nav button[aria-selected="true"]{background:var(--tinta);color:#fff}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--marca-texto);outline-offset:2px}
+  main{padding-bottom:60px}
+  section[hidden]{display:none}
+  .linha-aluno{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 8px}
+  label{font-weight:600}
+  select{font:inherit;padding:8px 12px;border:1.5px solid var(--tinta);border-radius:8px;background:#fff;color:var(--tinta)}
+  .perfil{margin:6px 0 20px;color:var(--tinta-suave)}
+  .chip{display:inline-block;background:var(--marca-texto);color:var(--tinta);padding:1px 8px;border-radius:4px;margin:2px 4px 2px 0;font-size:.9rem}
+  h2{font-family:Georgia,serif;font-size:1.3rem;margin:26px 0 10px}
+  .material{background:var(--card);border:1px solid var(--linha);border-left:6px solid var(--tinta);border-radius:6px;padding:14px 16px;margin-bottom:12px}
+  .material h3{margin:0 0 2px;font-size:1.05rem}
+  .meta{color:var(--tinta-suave);font-size:.9rem}
+  .motivo{margin:8px 0 10px}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap}
+  .acoes button{font:inherit;cursor:pointer;padding:6px 14px;border-radius:6px;border:1.5px solid var(--tinta);background:#fff;color:var(--tinta)}
+  .acoes .util{background:var(--verde);border-color:var(--verde);color:#fff}
+  .acoes .nao{border-color:var(--vermelho);color:var(--vermelho)}
+  .barra-linha{display:grid;grid-template-columns:170px 1fr 130px;gap:10px;align-items:center;margin:8px 0}
+  .barra{background:#eceadf;border-radius:4px;height:16px;overflow:hidden}
+  .barra>div{height:100%;background:var(--tinta)}
+  .barra>div.baixa{background:var(--vermelho)}
+  table{width:100%;border-collapse:collapse;background:var(--card)}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}
+  .vazio{padding:16px;border:1px dashed var(--linha);border-radius:6px}
+  .aviso{font-size:.85rem;color:var(--tinta-suave);margin-top:30px}
+  .reset{font:inherit;font-size:.85rem;background:none;border:0;color:var(--tinta-suave);text-decoration:underline;cursor:pointer;padding:0}
+  .opcao{display:grid;grid-template-columns:24px 1fr 170px;gap:10px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:6px;padding:8px 12px;margin:6px 0}
+  .opcao input{width:20px;height:20px}
+  .gerar{font:inherit;cursor:pointer;padding:9px 18px;border-radius:8px;border:0;background:var(--tinta);color:#fff}
+  .plano-bloco{background:#fff;border:1px solid var(--linha);border-left:6px solid var(--marca-texto);border-radius:6px;padding:14px 16px;margin:12px 0}
+  .plano-bloco h3{margin:0 0 6px}
+  .plano-bloco h4{margin:12px 0 4px;font-size:.95rem}
+  .plano-bloco ul{margin:0;padding-left:20px}
+  @media(max-width:560px){.opcao{grid-template-columns:24px 1fr}.opcao select{grid-column:1/-1}}
+  .chat{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+  .msg{max-width:92%;padding:10px 14px;border-radius:12px}
+  .msg.user{align-self:flex-end;background:var(--tinta);color:#fff}
+  .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--linha);max-width:100%;width:100%}
+  .msg.bot p{margin:0 0 8px}
+  .bloco-ia{border-left:6px solid var(--marca-texto);padding:4px 0 4px 12px;margin:12px 0}
+  .bloco-ia h3{margin:0 0 4px;font-size:1.05rem}
+  .bloco-ia h4{margin:8px 0 2px;font-size:.95rem}
+  .bloco-ia ul{margin:0;padding-left:20px}
+  .envio{display:flex;gap:8px;flex-wrap:wrap}
+  .envio input{flex:1 1 240px;font:inherit;padding:10px 12px;border:1.5px solid var(--tinta);border-radius:8px;background:#fff;color:var(--tinta)}
+  .envio button,.rapidas button{font:inherit;cursor:pointer;border-radius:8px}
+  .envio button{padding:10px 18px;border:0;background:var(--tinta);color:#fff}
+  .rapidas{margin:8px 0}
+  .rapidas button{font-size:.9rem;padding:3px 10px;border:1.5px solid var(--tinta);background:#fff;color:var(--tinta);margin:2px 4px 2px 0}
+  .como{font-size:.85rem;color:var(--tinta-suave);border-top:1px dashed var(--linha);padding-top:6px;margin-top:8px}
+  .links a{margin-right:12px;color:var(--tinta)}
+  .grupo-disc{font-family:Georgia,serif;font-size:1.05rem;margin:18px 0 6px;border-bottom:2px solid var(--marca-texto)}
+  .player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;margin:8px 0}
+  .ver{font:inherit;font-size:.85rem;cursor:pointer;border:1.5px solid var(--tinta);background:#fff;color:var(--tinta);border-radius:6px;padding:1px 8px;margin-left:6px}
+  @media(max-width:560px){.barra-linha{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Estuda<span>Mais</span> IA</h1>
+  <p class="sub">Materiais de estudo recomendados para cada aluno.</p>
+  <nav role="tablist">
+    <button role="tab" id="aba-aluno" aria-selected="true">Aluno</button>
+    <button role="tab" id="aba-estudo" aria-selected="false">Meu estudo</button>
+    <button role="tab" id="aba-assistente" aria-selected="false">Assistente</button>
+    <button role="tab" id="aba-prof" aria-selected="false">Professor</button>
+  </nav>
+</header>
+<main>
+  <section id="tela-aluno">
+    <div class="linha-aluno"><label for="seletor">Aluno</label><select id="seletor"></select></div>
+    <div class="perfil" id="perfil"></div>
+    <h2>Recomendados para você</h2>
+    <div id="lista"></div>
+  </section>
+    <section id="tela-estudo" hidden>
+    <h2>Quais matérias estão difíceis para você?</h2>
+    <p class="meta">Marque os assuntos e diga em que ponto você está. O sistema monta um plano com dicas e materiais.</p>
+    <div id="opcoes-estudo"></div>
+    <div class="linha-aluno"><label for="formato-estudo">Formato que você prefere</label>
+      <select id="formato-estudo"><option value="qualquer">Qualquer um</option><option value="vídeo">Vídeo</option><option value="texto">Texto</option><option value="exercício">Exercício</option></select>
+      <button class="gerar" id="gerar-plano">Montar meu plano</button></div>
+    <div id="plano"></div>
+  </section>
+  <section id="tela-assistente" hidden>
+    <h2>Assistente de estudos</h2>
+    <p class="meta">Conte qual assunto está difícil, do seu jeito. Ex.: “tenho dificuldade em geometria e prefiro vídeo”. O assistente roda no seu navegador: ele reconhece o assunto (mesmo com errinhos de digitação), o formato e o seu nível, e usa o modelo de recomendação para ordenar os materiais. Não é um chatbot de conversa livre.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="rapidas" id="rapidas"></div>
+    <div class="envio"><input id="msg" type="text" placeholder="Escreva aqui..." aria-label="Sua mensagem"><button id="enviar">Enviar</button></div>
+  </section>
+  <section id="tela-prof" hidden>
+    <h2>Assuntos com mais dificuldade na escola</h2><div id="assuntos"></div>
+    <h2>Materiais mais bem avaliados</h2><div id="melhores"></div>
+  </section>
+  <p class="aviso">A IA apenas sugere materiais; quem decide é o aluno. Suas avaliações ficam salvas só neste navegador. <button class="reset" id="reset">Restaurar dados originais</button></p>
+</main>
+
+<script>
+const DADOS = {"materiais":[{"material_id":1,"titulo":"Funções: introdução","disciplina":"Matemática","assunto":"Funções","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":2,"titulo":"Resumo de Funções","disciplina":"Matemática","assunto":"Funções","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":3,"titulo":"Funções na prática","disciplina":"Matemática","assunto":"Funções","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":4,"titulo":"Lista de exercícios de Funções","disciplina":"Matemática","assunto":"Funções","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":5,"titulo":"Desafios de Funções","disciplina":"Matemática","assunto":"Funções","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":6,"titulo":"Geometria: introdução","disciplina":"Matemática","assunto":"Geometria","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":7,"titulo":"Resumo de Geometria","disciplina":"Matemática","assunto":"Geometria","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":8,"titulo":"Geometria na prática","disciplina":"Matemática","assunto":"Geometria","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":9,"titulo":"Lista de exercícios de Geometria","disciplina":"Matemática","assunto":"Geometria","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":10,"titulo":"Desafios de Geometria","disciplina":"Matemática","assunto":"Geometria","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":11,"titulo":"Estatística: introdução","disciplina":"Matemática","assunto":"Estatística","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":12,"titulo":"Resumo de Estatística","disciplina":"Matemática","assunto":"Estatística","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":13,"titulo":"Estatística na prática","disciplina":"Matemática","assunto":"Estatística","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":14,"titulo":"Lista de exercícios de Estatística","disciplina":"Matemática","assunto":"Estatística","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":15,"titulo":"Desafios de Estatística","disciplina":"Matemática","assunto":"Estatística","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":16,"titulo":"Lógica: introdução","disciplina":"Programação","assunto":"Lógica","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":17,"titulo":"Resumo de Lógica","disciplina":"Programação","assunto":"Lógica","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":18,"titulo":"Lógica na prática","disciplina":"Programação","assunto":"Lógica","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":19,"titulo":"Lista de exercícios de Lógica","disciplina":"Programação","assunto":"Lógica","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":20,"titulo":"Desafios de Lógica","disciplina":"Programação","assunto":"Lógica","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":21,"titulo":"Python: introdução","disciplina":"Programação","assunto":"Python","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":22,"titulo":"Resumo de Python","disciplina":"Programação","assunto":"Python","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":23,"titulo":"Python na prática","disciplina":"Programação","assunto":"Python","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":24,"titulo":"Lista de exercícios de Python","disciplina":"Programação","assunto":"Python","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":25,"titulo":"Desafios de Python","disciplina":"Programação","assunto":"Python","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":26,"titulo":"Banco de Dados: introdução","disciplina":"Programação","assunto":"Banco de Dados","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":27,"titulo":"Resumo de Banco de Dados","disciplina":"Programação","assunto":"Banco de Dados","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":28,"titulo":"Banco de Dados na prática","disciplina":"Programação","assunto":"Banco de Dados","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":29,"titulo":"Lista de exercícios de Banco de Dados","disciplina":"Programação","assunto":"Banco de Dados","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":30,"titulo":"Desafios de Banco de Dados","disciplina":"Programação","assunto":"Banco de Dados","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":31,"titulo":"Cinemática: introdução","disciplina":"Física","assunto":"Cinemática","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":32,"titulo":"Resumo de Cinemática","disciplina":"Física","assunto":"Cinemática","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":33,"titulo":"Cinemática na prática","disciplina":"Física","assunto":"Cinemática","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":34,"titulo":"Lista de exercícios de Cinemática","disciplina":"Física","assunto":"Cinemática","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":35,"titulo":"Desafios de Cinemática","disciplina":"Física","assunto":"Cinemática","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":36,"titulo":"Eletricidade: introdução","disciplina":"Física","assunto":"Eletricidade","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":37,"titulo":"Resumo de Eletricidade","disciplina":"Física","assunto":"Eletricidade","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":38,"titulo":"Eletricidade na prática","disciplina":"Física","assunto":"Eletricidade","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":39,"titulo":"Lista de exercícios de Eletricidade","disciplina":"Física","assunto":"Eletricidade","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":40,"titulo":"Desafios de Eletricidade","disciplina":"Física","assunto":"Eletricidade","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":41,"titulo":"Interpretação de texto: introdução","disciplina":"Português","assunto":"Interpretação de texto","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":42,"titulo":"Resumo de Interpretação de texto","disciplina":"Português","assunto":"Interpretação de texto","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":43,"titulo":"Interpretação de texto na prática","disciplina":"Português","assunto":"Interpretação de texto","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":44,"titulo":"Lista de exercícios de Interpretação de texto","disciplina":"Português","assunto":"Interpretação de texto","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":45,"titulo":"Desafios de Interpretação de texto","disciplina":"Português","assunto":"Interpretação de texto","nivel":"avançado","formato":"exercício","duracao_min":45},{"material_id":46,"titulo":"Gramática: introdução","disciplina":"Português","assunto":"Gramática","nivel":"básico","formato":"vídeo","duracao_min":15},{"material_id":47,"titulo":"Resumo de Gramática","disciplina":"Português","assunto":"Gramática","nivel":"básico","formato":"texto","duracao_min":10},{"material_id":48,"titulo":"Gramática na prática","disciplina":"Português","assunto":"Gramática","nivel":"intermediário","formato":"vídeo","duracao_min":25},{"material_id":49,"titulo":"Lista de exercícios de Gramática","disciplina":"Português","assunto":"Gramática","nivel":"intermediário","formato":"exercício","duracao_min":30},{"material_id":50,"titulo":"Desafios de Gramática","disciplina":"Português","assunto":"Gramática","nivel":"avançado","formato":"exercício","duracao_min":45}],"alunos":[{"aluno_id":"A01","nome":"Aluno 01","turma":"INF-1A","formato_preferido":"exercício"},{"aluno_id":"A02","nome":"Aluno 02","turma":"INF-3A","formato_preferido":"texto"},{"aluno_id":"A03","nome":"Aluno 03","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A04","nome":"Aluno 04","turma":"INF-3A","formato_preferido":"vídeo"},{"aluno_id":"A05","nome":"Aluno 05","turma":"INF-1A","formato_preferido":"exercício"},{"aluno_id":"A06","nome":"Aluno 06","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A07","nome":"Aluno 07","turma":"INF-2A","formato_preferido":"exercício"},{"aluno_id":"A08","nome":"Aluno 08","turma":"INF-2A","formato_preferido":"vídeo"},{"aluno_id":"A09","nome":"Aluno 09","turma":"INF-3A","formato_preferido":"texto"},{"aluno_id":"A10","nome":"Aluno 10","turma":"INF-1A","formato_preferido":"vídeo"},{"aluno_id":"A11","nome":"Aluno 11","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A12","nome":"Aluno 12","turma":"INF-2A","formato_preferido":"exercício"},{"aluno_id":"A13","nome":"Aluno 13","turma":"INF-2A","formato_preferido":"exercício"},{"aluno_id":"A14","nome":"Aluno 14","turma":"INF-1A","formato_preferido":"texto"},{"aluno_id":"A15","nome":"Aluno 15","turma":"INF-1A","formato_preferido":"texto"},{"aluno_id":"A16","nome":"Aluno 16","turma":"INF-2A","formato_preferido":"vídeo"},{"aluno_id":"A17","nome":"Aluno 17","turma":"INF-1A","formato_preferido":"exercício"},{"aluno_id":"A18","nome":"Aluno 18","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A19","nome":"Aluno 19","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A20","nome":"Aluno 20","turma":"INF-3A","formato_preferido":"texto"},{"aluno_id":"A21","nome":"Aluno 21","turma":"INF-2A","formato_preferido":"exercício"},{"aluno_id":"A22","nome":"Aluno 22","turma":"INF-2A","formato_preferido":"vídeo"},{"aluno_id":"A23","nome":"Aluno 23","turma":"INF-3A","formato_preferido":"texto"},{"aluno_id":"A24","nome":"Aluno 24","turma":"INF-3A","formato_preferido":"vídeo"},{"aluno_id":"A25","nome":"Aluno 25","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A26","nome":"Aluno 26","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A27","nome":"Aluno 27","turma":"INF-1A","formato_preferido":"texto"},{"aluno_id":"A28","nome":"Aluno 28","turma":"INF-2A","formato_preferido":"vídeo"},{"aluno_id":"A29","nome":"Aluno 29","turma":"INF-3A","formato_preferido":"vídeo"},{"aluno_id":"A30","nome":"Aluno 30","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A31","nome":"Aluno 31","turma":"INF-2A","formato_preferido":"texto"},{"aluno_id":"A32","nome":"Aluno 32","turma":"INF-3A","formato_preferido":"exercício"},{"aluno_id":"A33","nome":"Aluno 33","turma":"INF-1A","formato_preferido":"vídeo"},{"aluno_id":"A34","nome":"Aluno 34","turma":"INF-3A","formato_preferido":"vídeo"},{"aluno_id":"A35","nome":"Aluno 35","turma":"INF-2A","formato_preferido":"exercício"},{"aluno_id":"A36","nome":"Aluno 36","turma":"INF-3A","formato_preferido":"texto"},{"aluno_id":"A37","nome":"Aluno 37","turma":"INF-1A","formato_preferido":"texto"},{"aluno_id":"A38","nome":"Aluno 38","turma":"INF-1A","formato_preferido":"exercício"},{"aluno_id":"A39","nome":"Aluno 39","turma":"INF-1A","formato_preferido":"exercício"},{"aluno_id":"A40","nome":"Aluno 40","turma":"INF-3A","formato_preferido":"exercício"}],"notas":[{"aluno_id":"A01","disciplina":"Matemática","assunto":"Funções","nota":4.6},{"aluno_id":"A01","disciplina":"Matemática","assunto":"Geometria","nota":6.9},{"aluno_id":"A01","disciplina":"Matemática","assunto":"Estatística","nota":6.5},{"aluno_id":"A01","disciplina":"Programação","assunto":"Lógica","nota":2.4},{"aluno_id":"A01","disciplina":"Programação","assunto":"Python","nota":8.8},{"aluno_id":"A01","disciplina":"Programação","assunto":"Banco de Dados","nota":8.1},{"aluno_id":"A01","disciplina":"Física","assunto":"Cinemática","nota":8.2},{"aluno_id":"A01","disciplina":"Física","assunto":"Eletricidade","nota":6.1},{"aluno_id":"A01","disciplina":"Português","assunto":"Interpretação de texto","nota":6.4},{"aluno_id":"A01","disciplina":"Português","assunto":"Gramática","nota":6.9},{"aluno_id":"A02","disciplina":"Matemática","assunto":"Funções","nota":7.0},{"aluno_id":"A02","disciplina":"Matemática","assunto":"Geometria","nota":9.6},{"aluno_id":"A02","disciplina":"Matemática","assunto":"Estatística","nota":8.5},{"aluno_id":"A02","disciplina":"Programação","assunto":"Lógica","nota":8.3},{"aluno_id":"A02","disciplina":"Programação","assunto":"Python","nota":2.6},{"aluno_id":"A02","disciplina":"Programação","assunto":"Banco de Dados","nota":4.6},{"aluno_id":"A02","disciplina":"Física","assunto":"Cinemática","nota":6.6},{"aluno_id":"A02","disciplina":"Física","assunto":"Eletricidade","nota":3.3},{"aluno_id":"A02","disciplina":"Português","assunto":"Interpretação de texto","nota":9.8},{"aluno_id":"A02","disciplina":"Português","assunto":"Gramática","nota":8.4},{"aluno_id":"A03","disciplina":"Matemática","assunto":"Funções","nota":3.3},{"aluno_id":"A03","disciplina":"Matemática","assunto":"Geometria","nota":9.8},{"aluno_id":"A03","disciplina":"Matemática","assunto":"Estatística","nota":8.0},{"aluno_id":"A03","disciplina":"Programação","assunto":"Lógica","nota":5.4},{"aluno_id":"A03","disciplina":"Programação","assunto":"Python","nota":9.3},{"aluno_id":"A03","disciplina":"Programação","assunto":"Banco de Dados","nota":6.0},{"aluno_id":"A03","disciplina":"Física","assunto":"Cinemática","nota":8.7},{"aluno_id":"A03","disciplina":"Física","assunto":"Eletricidade","nota":8.6},{"aluno_id":"A03","disciplina":"Português","assunto":"Interpretação de texto","nota":8.0},{"aluno_id":"A03","disciplina":"Português","assunto":"Gramática","nota":7.0},{"aluno_id":"A04","disciplina":"Matemática","assunto":"Funções","nota":9.3},{"aluno_id":"A04","disciplina":"Matemática","assunto":"Geometria","nota":7.6},{"aluno_id":"A04","disciplina":"Matemática","assunto":"Estatística","nota":2.7},{"aluno_id":"A04","disciplina":"Programação","assunto":"Lógica","nota":8.0},{"aluno_id":"A04","disciplina":"Programação","assunto":"Python","nota":8.8},{"aluno_id":"A04","disciplina":"Programação","assunto":"Banco de Dados","nota":6.8},{"aluno_id":"A04","disciplina":"Física","assunto":"Cinemática","nota":7.2},{"aluno_id":"A04","disciplina":"Física","assunto":"Eletricidade","nota":9.8},{"aluno_id":"A04","disciplina":"Português","assunto":"Interpretação de texto","nota":4.3},{"aluno_id":"A04","disciplina":"Português","assunto":"Gramática","nota":3.5},{"aluno_id":"A05","disciplina":"Matemática","assunto":"Funções","nota":7.6},{"aluno_id":"A05","disciplina":"Matemática","assunto":"Geometria","nota":3.0},{"aluno_id":"A05","disciplina":"Matemática","assunto":"Estatística","nota":6.9},{"aluno_id":"A05","disciplina":"Programação","assunto":"Lógica","nota":9.5},{"aluno_id":"A05","disciplina":"Programação","assunto":"Python","nota":7.7},{"aluno_id":"A05","disciplina":"Programação","assunto":"Banco de Dados","nota":9.3},{"aluno_id":"A05","disciplina":"Física","assunto":"Cinemática","nota":3.9},{"aluno_id":"A05","disciplina":"Física","assunto":"Eletricidade","nota":6.2},{"aluno_id":"A05","disciplina":"Português","assunto":"Interpretação de texto","nota":9.8},{"aluno_id":"A05","disciplina":"Português","assunto":"Gramática","nota":9.2},{"aluno_id":"A06","disciplina":"Matemática","assunto":"Funções","nota":6.8},{"aluno_id":"A06","disciplina":"Matemática","assunto":"Geometria","nota":8.7},{"aluno_id":"A06","disciplina":"Matemática","assunto":"Estatística","nota":2.8},{"aluno_id":"A06","disciplina":"Programação","assunto":"Lógica","nota":7.5},{"aluno_id":"A06","disciplina":"Programação","assunto":"Python","nota":8.6},{"aluno_id":"A06","disciplina":"Programação","assunto":"Banco de Dados","nota":7.1},{"aluno_id":"A06","disciplina":"Física","assunto":"Cinemática","nota":7.2},{"aluno_id":"A06","disciplina":"Física","assunto":"Eletricidade","nota":8.9},{"aluno_id":"A06","disciplina":"Português","assunto":"Interpretação de texto","nota":2.3},{"aluno_id":"A06","disciplina":"Português","assunto":"Gramática","nota":3.6},{"aluno_id":"A07","disciplina":"Matemática","assunto":"Funções","nota":6.2},{"aluno_id":"A07","disciplina":"Matemática","assunto":"Geometria","nota":3.2},{"aluno_id":"A07","disciplina":"Matemática","assunto":"Estatística","nota":6.5},{"aluno_id":"A07","disciplina":"Programação","assunto":"Lógica","nota":9.7},{"aluno_id":"A07","disciplina":"Programação","assunto":"Python","nota":6.6},{"aluno_id":"A07","disciplina":"Programação","assunto":"Banco de Dados","nota":7.7},{"aluno_id":"A07","disciplina":"Física","assunto":"Cinemática","nota":4.5},{"aluno_id":"A07","disciplina":"Física","assunto":"Eletricidade","nota":8.1},{"aluno_id":"A07","disciplina":"Português","assunto":"Interpretação de texto","nota":6.4},{"aluno_id":"A07","disciplina":"Português","assunto":"Gramática","nota":9.6},{"aluno_id":"A08","disciplina":"Matemática","assunto":"Funções","nota":7.3},{"aluno_id":"A08","disciplina":"Matemática","assunto":"Geometria","nota":9.1},{"aluno_id":"A08","disciplina":"Matemática","assunto":"Estatística","nota":9.3},{"aluno_id":"A08","disciplina":"Programação","assunto":"Lógica","nota":6.8},{"aluno_id":"A08","disciplina":"Programação","assunto":"Python","nota":4.3},{"aluno_id":"A08","disciplina":"Programação","assunto":"Banco de Dados","nota":3.4},{"aluno_id":"A08","disciplina":"Física","assunto":"Cinemática","nota":7.1},{"aluno_id":"A08","disciplina":"Física","assunto":"Eletricidade","nota":2.2},{"aluno_id":"A08","disciplina":"Português","assunto":"Interpretação de texto","nota":8.9},{"aluno_id":"A08","disciplina":"Português","assunto":"Gramática","nota":7.3},{"aluno_id":"A09","disciplina":"Matemática","assunto":"Funções","nota":8.2},{"aluno_id":"A09","disciplina":"Matemática","assunto":"Geometria","nota":7.5},{"aluno_id":"A09","disciplina":"Matemática","assunto":"Estatística","nota":9.2},{"aluno_id":"A09","disciplina":"Programação","assunto":"Lógica","nota":7.2},{"aluno_id":"A09","disciplina":"Programação","assunto":"Python","nota":2.7},{"aluno_id":"A09","disciplina":"Programação","assunto":"Banco de Dados","nota":4.8},{"aluno_id":"A09","disciplina":"Física","assunto":"Cinemática","nota":8.3},{"aluno_id":"A09","disciplina":"Física","assunto":"Eletricidade","nota":3.1},{"aluno_id":"A09","disciplina":"Português","assunto":"Interpretação de texto","nota":7.7},{"aluno_id":"A09","disciplina":"Português","assunto":"Gramática","nota":8.6},{"aluno_id":"A10","disciplina":"Matemática","assunto":"Funções","nota":9.0},{"aluno_id":"A10","disciplina":"Matemática","assunto":"Geometria","nota":4.3},{"aluno_id":"A10","disciplina":"Matemática","assunto":"Estatística","nota":9.8},{"aluno_id":"A10","disciplina":"Programação","assunto":"Lógica","nota":8.3},{"aluno_id":"A10","disciplina":"Programação","assunto":"Python","nota":9.6},{"aluno_id":"A10","disciplina":"Programação","assunto":"Banco de Dados","nota":9.4},{"aluno_id":"A10","disciplina":"Física","assunto":"Cinemática","nota":4.1},{"aluno_id":"A10","disciplina":"Física","assunto":"Eletricidade","nota":8.7},{"aluno_id":"A10","disciplina":"Português","assunto":"Interpretação de texto","nota":7.9},{"aluno_id":"A10","disciplina":"Português","assunto":"Gramática","nota":9.2},{"aluno_id":"A11","disciplina":"Matemática","assunto":"Funções","nota":6.8},{"aluno_id":"A11","disciplina":"Matemática","assunto":"Geometria","nota":7.7},{"aluno_id":"A11","disciplina":"Matemática","assunto":"Estatística","nota":6.1},{"aluno_id":"A11","disciplina":"Programação","assunto":"Lógica","nota":7.3},{"aluno_id":"A11","disciplina":"Programação","assunto":"Python","nota":4.4},{"aluno_id":"A11","disciplina":"Programação","assunto":"Banco de Dados","nota":3.4},{"aluno_id":"A11","disciplina":"Física","assunto":"Cinemática","nota":6.6},{"aluno_id":"A11","disciplina":"Física","assunto":"Eletricidade","nota":3.6},{"aluno_id":"A11","disciplina":"Português","assunto":"Interpretação de texto","nota":6.5},{"aluno_id":"A11","disciplina":"Português","assunto":"Gramática","nota":8.4},{"aluno_id":"A12","disciplina":"Matemática","assunto":"Funções","nota":8.7},{"aluno_id":"A12","disciplina":"Matemática","assunto":"Geometria","nota":8.9},{"aluno_id":"A12","disciplina":"Matemática","assunto":"Estatística","nota":6.6},{"aluno_id":"A12","disciplina":"Programação","assunto":"Lógica","nota":8.3},{"aluno_id":"A12","disciplina":"Programação","assunto":"Python","nota":4.6},{"aluno_id":"A12","disciplina":"Programação","assunto":"Banco de Dados","nota":2.4},{"aluno_id":"A12","disciplina":"Física","assunto":"Cinemática","nota":9.1},{"aluno_id":"A12","disciplina":"Física","assunto":"Eletricidade","nota":5.4},{"aluno_id":"A12","disciplina":"Português","assunto":"Interpretação de texto","nota":6.4},{"aluno_id":"A12","disciplina":"Português","assunto":"Gramática","nota":6.1},{"aluno_id":"A13","disciplina":"Matemática","assunto":"Funções","nota":6.1},{"aluno_id":"A13","disciplina":"Matemática","assunto":"Geometria","nota":5.0},{"aluno_id":"A13","disciplina":"Matemática","assunto":"Estatística","nota":6.7},{"aluno_id":"A13","disciplina":"Programação","assunto":"Lógica","nota":6.8},{"aluno_id":"A13","disciplina":"Programação","assunto":"Python","nota":9.0},{"aluno_id":"A13","disciplina":"Programação","assunto":"Banco de Dados","nota":7.3},{"aluno_id":"A13","disciplina":"Física","assunto":"Cinemática","nota":5.1},{"aluno_id":"A13","disciplina":"Física","assunto":"Eletricidade","nota":8.7},{"aluno_id":"A13","disciplina":"Português","assunto":"Interpretação de texto","nota":7.0},{"aluno_id":"A13","disciplina":"Português","assunto":"Gramática","nota":6.0},{"aluno_id":"A14","disciplina":"Matemática","assunto":"Funções","nota":4.0},{"aluno_id":"A14","disciplina":"Matemática","assunto":"Geometria","nota":7.8},{"aluno_id":"A14","disciplina":"Matemática","assunto":"Estatística","nota":7.7},{"aluno_id":"A14","disciplina":"Programação","assunto":"Lógica","nota":2.6},{"aluno_id":"A14","disciplina":"Programação","assunto":"Python","nota":6.2},{"aluno_id":"A14","disciplina":"Programação","assunto":"Banco de Dados","nota":9.6},{"aluno_id":"A14","disciplina":"Física","assunto":"Cinemática","nota":7.8},{"aluno_id":"A14","disciplina":"Física","assunto":"Eletricidade","nota":9.1},{"aluno_id":"A14","disciplina":"Português","assunto":"Interpretação de texto","nota":7.5},{"aluno_id":"A14","disciplina":"Português","assunto":"Gramática","nota":6.3},{"aluno_id":"A15","disciplina":"Matemática","assunto":"Funções","nota":8.6},{"aluno_id":"A15","disciplina":"Matemática","assunto":"Geometria","nota":5.2},{"aluno_id":"A15","disciplina":"Matemática","assunto":"Estatística","nota":9.0},{"aluno_id":"A15","disciplina":"Programação","assunto":"Lógica","nota":8.4},{"aluno_id":"A15","disciplina":"Programação","assunto":"Python","nota":8.5},{"aluno_id":"A15","disciplina":"Programação","assunto":"Banco de Dados","nota":9.5},{"aluno_id":"A15","disciplina":"Física","assunto":"Cinemática","nota":3.5},{"aluno_id":"A15","disciplina":"Física","assunto":"Eletricidade","nota":8.1},{"aluno_id":"A15","disciplina":"Português","assunto":"Interpretação de texto","nota":8.5},{"aluno_id":"A15","disciplina":"Português","assunto":"Gramática","nota":9.5},{"aluno_id":"A16","disciplina":"Matemática","assunto":"Funções","nota":8.6},{"aluno_id":"A16","disciplina":"Matemática","assunto":"Geometria","nota":7.1},{"aluno_id":"A16","disciplina":"Matemática","assunto":"Estatística","nota":5.3},{"aluno_id":"A16","disciplina":"Programação","assunto":"Lógica","nota":9.1},{"aluno_id":"A16","disciplina":"Programação","assunto":"Python","nota":8.1},{"aluno_id":"A16","disciplina":"Programação","assunto":"Banco de Dados","nota":7.7},{"aluno_id":"A16","disciplina":"Física","assunto":"Cinemática","nota":7.2},{"aluno_id":"A16","disciplina":"Física","assunto":"Eletricidade","nota":7.2},{"aluno_id":"A16","disciplina":"Português","assunto":"Interpretação de texto","nota":5.4},{"aluno_id":"A16","disciplina":"Português","assunto":"Gramática","nota":3.4},{"aluno_id":"A17","disciplina":"Matemática","assunto":"Funções","nota":7.0},{"aluno_id":"A17","disciplina":"Matemática","assunto":"Geometria","nota":9.0},{"aluno_id":"A17","disciplina":"Matemática","assunto":"Estatística","nota":7.6},{"aluno_id":"A17","disciplina":"Programação","assunto":"Lógica","nota":9.6},{"aluno_id":"A17","disciplina":"Programação","assunto":"Python","nota":3.8},{"aluno_id":"A17","disciplina":"Programação","assunto":"Banco de Dados","nota":4.9},{"aluno_id":"A17","disciplina":"Física","assunto":"Cinemática","nota":7.1},{"aluno_id":"A17","disciplina":"Física","assunto":"Eletricidade","nota":3.0},{"aluno_id":"A17","disciplina":"Português","assunto":"Interpretação de texto","nota":8.2},{"aluno_id":"A17","disciplina":"Português","assunto":"Gramática","nota":9.8},{"aluno_id":"A18","disciplina":"Matemática","assunto":"Funções","nota":8.4},{"aluno_id":"A18","disciplina":"Matemática","assunto":"Geometria","nota":5.1},{"aluno_id":"A18","disciplina":"Matemática","assunto":"Estatística","nota":7.9},{"aluno_id":"A18","disciplina":"Programação","assunto":"Lógica","nota":8.1},{"aluno_id":"A18","disciplina":"Programação","assunto":"Python","nota":8.3},{"aluno_id":"A18","disciplina":"Programação","assunto":"Banco de Dados","nota":6.9},{"aluno_id":"A18","disciplina":"Física","assunto":"Cinemática","nota":4.4},{"aluno_id":"A18","disciplina":"Física","assunto":"Eletricidade","nota":7.1},{"aluno_id":"A18","disciplina":"Português","assunto":"Interpretação de texto","nota":6.9},{"aluno_id":"A18","disciplina":"Português","assunto":"Gramática","nota":6.3},{"aluno_id":"A19","disciplina":"Matemática","assunto":"Funções","nota":9.2},{"aluno_id":"A19","disciplina":"Matemática","assunto":"Geometria","nota":6.8},{"aluno_id":"A19","disciplina":"Matemática","assunto":"Estatística","nota":3.3},{"aluno_id":"A19","disciplina":"Programação","assunto":"Lógica","nota":7.8},{"aluno_id":"A19","disciplina":"Programação","assunto":"Python","nota":6.9},{"aluno_id":"A19","disciplina":"Programação","assunto":"Banco de Dados","nota":8.2},{"aluno_id":"A19","disciplina":"Física","assunto":"Cinemática","nota":8.2},{"aluno_id":"A19","disciplina":"Física","assunto":"Eletricidade","nota":9.8},{"aluno_id":"A19","disciplina":"Português","assunto":"Interpretação de texto","nota":3.0},{"aluno_id":"A19","disciplina":"Português","assunto":"Gramática","nota":5.4},{"aluno_id":"A20","disciplina":"Matemática","assunto":"Funções","nota":9.3},{"aluno_id":"A20","disciplina":"Matemática","assunto":"Geometria","nota":9.1},{"aluno_id":"A20","disciplina":"Matemática","assunto":"Estatística","nota":3.6},{"aluno_id":"A20","disciplina":"Programação","assunto":"Lógica","nota":6.3},{"aluno_id":"A20","disciplina":"Programação","assunto":"Python","nota":8.9},{"aluno_id":"A20","disciplina":"Programação","assunto":"Banco de Dados","nota":6.9},{"aluno_id":"A20","disciplina":"Física","assunto":"Cinemática","nota":8.6},{"aluno_id":"A20","disciplina":"Física","assunto":"Eletricidade","nota":8.6},{"aluno_id":"A20","disciplina":"Português","assunto":"Interpretação de texto","nota":3.4},{"aluno_id":"A20","disciplina":"Português","assunto":"Gramática","nota":5.0},{"aluno_id":"A21","disciplina":"Matemática","assunto":"Funções","nota":8.5},{"aluno_id":"A21","disciplina":"Matemática","assunto":"Geometria","nota":9.2},{"aluno_id":"A21","disciplina":"Matemática","assunto":"Estatística","nota":8.3},{"aluno_id":"A21","disciplina":"Programação","assunto":"Lógica","nota":9.6},{"aluno_id":"A21","disciplina":"Programação","assunto":"Python","nota":3.0},{"aluno_id":"A21","disciplina":"Programação","assunto":"Banco de Dados","nota":4.4},{"aluno_id":"A21","disciplina":"Física","assunto":"Cinemática","nota":6.8},{"aluno_id":"A21","disciplina":"Física","assunto":"Eletricidade","nota":3.6},{"aluno_id":"A21","disciplina":"Português","assunto":"Interpretação de texto","nota":6.9},{"aluno_id":"A21","disciplina":"Português","assunto":"Gramática","nota":7.4},{"aluno_id":"A22","disciplina":"Matemática","assunto":"Funções","nota":6.2},{"aluno_id":"A22","disciplina":"Matemática","assunto":"Geometria","nota":8.8},{"aluno_id":"A22","disciplina":"Matemática","assunto":"Estatística","nota":8.0},{"aluno_id":"A22","disciplina":"Programação","assunto":"Lógica","nota":8.8},{"aluno_id":"A22","disciplina":"Programação","assunto":"Python","nota":3.7},{"aluno_id":"A22","disciplina":"Programação","assunto":"Banco de Dados","nota":4.7},{"aluno_id":"A22","disciplina":"Física","assunto":"Cinemática","nota":8.0},{"aluno_id":"A22","disciplina":"Física","assunto":"Eletricidade","nota":2.4},{"aluno_id":"A22","disciplina":"Português","assunto":"Interpretação de texto","nota":7.9},{"aluno_id":"A22","disciplina":"Português","assunto":"Gramática","nota":9.6},{"aluno_id":"A23","disciplina":"Matemática","assunto":"Funções","nota":6.2},{"aluno_id":"A23","disciplina":"Matemática","assunto":"Geometria","nota":9.6},{"aluno_id":"A23","disciplina":"Matemática","assunto":"Estatística","nota":8.1},{"aluno_id":"A23","disciplina":"Programação","assunto":"Lógica","nota":8.5},{"aluno_id":"A23","disciplina":"Programação","assunto":"Python","nota":3.4},{"aluno_id":"A23","disciplina":"Programação","assunto":"Banco de Dados","nota":5.1},{"aluno_id":"A23","disciplina":"Física","assunto":"Cinemática","nota":9.6},{"aluno_id":"A23","disciplina":"Física","assunto":"Eletricidade","nota":3.5},{"aluno_id":"A23","disciplina":"Português","assunto":"Interpretação de texto","nota":9.5},{"aluno_id":"A23","disciplina":"Português","assunto":"Gramática","nota":6.2},{"aluno_id":"A24","disciplina":"Matemática","assunto":"Funções","nota":6.2},{"aluno_id":"A24","disciplina":"Matemática","assunto":"Geometria","nota":6.3},{"aluno_id":"A24","disciplina":"Matemática","assunto":"Estatística","nota":7.7},{"aluno_id":"A24","disciplina":"Programação","assunto":"Lógica","nota":7.6},{"aluno_id":"A24","disciplina":"Programação","assunto":"Python","nota":4.1},{"aluno_id":"A24","disciplina":"Programação","assunto":"Banco de Dados","nota":3.4},{"aluno_id":"A24","disciplina":"Física","assunto":"Cinemática","nota":6.8},{"aluno_id":"A24","disciplina":"Física","assunto":"Eletricidade","nota":3.8},{"aluno_id":"A24","disciplina":"Português","assunto":"Interpretação de texto","nota":7.3},{"aluno_id":"A24","disciplina":"Português","assunto":"Gramática","nota":6.4},{"aluno_id":"A25","disciplina":"Matemática","assunto":"Funções","nota":5.0},{"aluno_id":"A25","disciplina":"Matemática","assunto":"Geometria","nota":6.9},{"aluno_id":"A25","disciplina":"Matemática","assunto":"Estatística","nota":8.2},{"aluno_id":"A25","disciplina":"Programação","assunto":"Lógica","nota":3.8},{"aluno_id":"A25","disciplina":"Programação","assunto":"Python","nota":7.5},{"aluno_id":"A25","disciplina":"Programação","assunto":"Banco de Dados","nota":7.2},{"aluno_id":"A25","disciplina":"Física","assunto":"Cinemática","nota":7.3},{"aluno_id":"A25","disciplina":"Física","assunto":"Eletricidade","nota":7.3},{"aluno_id":"A25","disciplina":"Português","assunto":"Interpretação de texto","nota":6.6},{"aluno_id":"A25","disciplina":"Português","assunto":"Gramática","nota":7.9},{"aluno_id":"A26","disciplina":"Matemática","assunto":"Funções","nota":8.3},{"aluno_id":"A26","disciplina":"Matemática","assunto":"Geometria","nota":7.9},{"aluno_id":"A26","disciplina":"Matemática","assunto":"Estatística","nota":9.6},{"aluno_id":"A26","disciplina":"Programação","assunto":"Lógica","nota":7.7},{"aluno_id":"A26","disciplina":"Programação","assunto":"Python","nota":4.8},{"aluno_id":"A26","disciplina":"Programação","assunto":"Banco de Dados","nota":4.9},{"aluno_id":"A26","disciplina":"Física","assunto":"Cinemática","nota":9.7},{"aluno_id":"A26","disciplina":"Física","assunto":"Eletricidade","nota":2.3},{"aluno_id":"A26","disciplina":"Português","assunto":"Interpretação de texto","nota":8.5},{"aluno_id":"A26","disciplina":"Português","assunto":"Gramática","nota":6.1},{"aluno_id":"A27","disciplina":"Matemática","assunto":"Funções","nota":9.8},{"aluno_id":"A27","disciplina":"Matemática","assunto":"Geometria","nota":6.6},{"aluno_id":"A27","disciplina":"Matemática","assunto":"Estatística","nota":7.1},{"aluno_id":"A27","disciplina":"Programação","assunto":"Lógica","nota":9.0},{"aluno_id":"A27","disciplina":"Programação","assunto":"Python","nota":3.8},{"aluno_id":"A27","disciplina":"Programação","assunto":"Banco de Dados","nota":3.9},{"aluno_id":"A27","disciplina":"Física","assunto":"Cinemática","nota":8.8},{"aluno_id":"A27","disciplina":"Física","assunto":"Eletricidade","nota":3.8},{"aluno_id":"A27","disciplina":"Português","assunto":"Interpretação de texto","nota":8.5},{"aluno_id":"A27","disciplina":"Português","assunto":"Gramática","nota":9.3},{"aluno_id":"A28","disciplina":"Matemática","assunto":"Funções","nota":9.4},{"aluno_id":"A28","disciplina":"Matemática","assunto":"Geometria","nota":6.6},{"aluno_id":"A28","disciplina":"Matemática","assunto":"Estatística","nota":3.5},{"aluno_id":"A28","disciplina":"Programação","assunto":"Lógica","nota":9.6},{"aluno_id":"A28","disciplina":"Programação","assunto":"Python","nota":6.8},{"aluno_id":"A28","disciplina":"Programação","assunto":"Banco de Dados","nota":7.7},{"aluno_id":"A28","disciplina":"Física","assunto":"Cinemática","nota":7.3},{"aluno_id":"A28","disciplina":"Física","assunto":"Eletricidade","nota":6.1},{"aluno_id":"A28","disciplina":"Português","assunto":"Interpretação de texto","nota":2.2},{"aluno_id":"A28","disciplina":"Português","assunto":"Gramática","nota":3.8},{"aluno_id":"A29","disciplina":"Matemática","assunto":"Funções","nota":6.5},{"aluno_id":"A29","disciplina":"Matemática","assunto":"Geometria","nota":7.6},{"aluno_id":"A29","disciplina":"Matemática","assunto":"Estatística","nota":8.3},{"aluno_id":"A29","disciplina":"Programação","assunto":"Lógica","nota":6.9},{"aluno_id":"A29","disciplina":"Programação","assunto":"Python","nota":3.5},{"aluno_id":"A29","disciplina":"Programação","assunto":"Banco de Dados","nota":4.3},{"aluno_id":"A29","disciplina":"Física","assunto":"Cinemática","nota":6.3},{"aluno_id":"A29","disciplina":"Física","assunto":"Eletricidade","nota":5.4},{"aluno_id":"A29","disciplina":"Português","assunto":"Interpretação de texto","nota":6.3},{"aluno_id":"A29","disciplina":"Português","assunto":"Gramática","nota":8.0},{"aluno_id":"A30","disciplina":"Matemática","assunto":"Funções","nota":8.8},{"aluno_id":"A30","disciplina":"Matemática","assunto":"Geometria","nota":5.1},{"aluno_id":"A30","disciplina":"Matemática","assunto":"Estatística","nota":7.5},{"aluno_id":"A30","disciplina":"Programação","assunto":"Lógica","nota":9.7},{"aluno_id":"A30","disciplina":"Programação","assunto":"Python","nota":7.9},{"aluno_id":"A30","disciplina":"Programação","assunto":"Banco de Dados","nota":7.9},{"aluno_id":"A30","disciplina":"Física","assunto":"Cinemática","nota":5.2},{"aluno_id":"A30","disciplina":"Física","assunto":"Eletricidade","nota":8.0},{"aluno_id":"A30","disciplina":"Português","assunto":"Interpretação de texto","nota":9.0},{"aluno_id":"A30","disciplina":"Português","assunto":"Gramática","nota":8.8},{"aluno_id":"A31","disciplina":"Matemática","assunto":"Funções","nota":8.9},{"aluno_id":"A31","disciplina":"Matemática","assunto":"Geometria","nota":8.2},{"aluno_id":"A31","disciplina":"Matemática","assunto":"Estatística","nota":3.9},{"aluno_id":"A31","disciplina":"Programação","assunto":"Lógica","nota":7.5},{"aluno_id":"A31","disciplina":"Programação","assunto":"Python","nota":8.5},{"aluno_id":"A31","disciplina":"Programação","assunto":"Banco de Dados","nota":6.9},{"aluno_id":"A31","disciplina":"Física","assunto":"Cinemática","nota":6.4},{"aluno_id":"A31","disciplina":"Física","assunto":"Eletricidade","nota":8.8},{"aluno_id":"A31","disciplina":"Português","assunto":"Interpretação de texto","nota":3.7},{"aluno_id":"A31","disciplina":"Português","assunto":"Gramática","nota":3.4},{"aluno_id":"A32","disciplina":"Matemática","assunto":"Funções","nota":7.6},{"aluno_id":"A32","disciplina":"Matemática","assunto":"Geometria","nota":3.4},{"aluno_id":"A32","disciplina":"Matemática","assunto":"Estatística","nota":8.2},{"aluno_id":"A32","disciplina":"Programação","assunto":"Lógica","nota":6.5},{"aluno_id":"A32","disciplina":"Programação","assunto":"Python","nota":7.2},{"aluno_id":"A32","disciplina":"Programação","assunto":"Banco de Dados","nota":6.3},{"aluno_id":"A32","disciplina":"Física","assunto":"Cinemática","nota":3.6},{"aluno_id":"A32","disciplina":"Física","assunto":"Eletricidade","nota":8.0},{"aluno_id":"A32","disciplina":"Português","assunto":"Interpretação de texto","nota":6.5},{"aluno_id":"A32","disciplina":"Português","assunto":"Gramática","nota":9.2},{"aluno_id":"A33","disciplina":"Matemática","assunto":"Funções","nota":5.3},{"aluno_id":"A33","disciplina":"Matemática","assunto":"Geometria","nota":8.9},{"aluno_id":"A33","disciplina":"Matemática","assunto":"Estatística","nota":7.0},{"aluno_id":"A33","disciplina":"Programação","assunto":"Lógica","nota":2.7},{"aluno_id":"A33","disciplina":"Programação","assunto":"Python","nota":8.2},{"aluno_id":"A33","disciplina":"Programação","assunto":"Banco de Dados","nota":8.3},{"aluno_id":"A33","disciplina":"Física","assunto":"Cinemática","nota":6.1},{"aluno_id":"A33","disciplina":"Física","assunto":"Eletricidade","nota":9.4},{"aluno_id":"A33","disciplina":"Português","assunto":"Interpretação de texto","nota":8.1},{"aluno_id":"A33","disciplina":"Português","assunto":"Gramática","nota":8.4},{"aluno_id":"A34","disciplina":"Matemática","assunto":"Funções","nota":7.7},{"aluno_id":"A34","disciplina":"Matemática","assunto":"Geometria","nota":2.8},{"aluno_id":"A34","disciplina":"Matemática","assunto":"Estatística","nota":8.2},{"aluno_id":"A34","disciplina":"Programação","assunto":"Lógica","nota":6.2},{"aluno_id":"A34","disciplina":"Programação","assunto":"Python","nota":7.1},{"aluno_id":"A34","disciplina":"Programação","assunto":"Banco de Dados","nota":8.3},{"aluno_id":"A34","disciplina":"Física","assunto":"Cinemática","nota":4.9},{"aluno_id":"A34","disciplina":"Física","assunto":"Eletricidade","nota":8.6},{"aluno_id":"A34","disciplina":"Português","assunto":"Interpretação de texto","nota":7.1},{"aluno_id":"A34","disciplina":"Português","assunto":"Gramática","nota":6.0},{"aluno_id":"A35","disciplina":"Matemática","assunto":"Funções","nota":9.5},{"aluno_id":"A35","disciplina":"Matemática","assunto":"Geometria","nota":7.2},{"aluno_id":"A35","disciplina":"Matemática","assunto":"Estatística","nota":7.5},{"aluno_id":"A35","disciplina":"Programação","assunto":"Lógica","nota":8.3},{"aluno_id":"A35","disciplina":"Programação","assunto":"Python","nota":4.9},{"aluno_id":"A35","disciplina":"Programação","assunto":"Banco de Dados","nota":4.1},{"aluno_id":"A35","disciplina":"Física","assunto":"Cinemática","nota":7.9},{"aluno_id":"A35","disciplina":"Física","assunto":"Eletricidade","nota":3.8},{"aluno_id":"A35","disciplina":"Português","assunto":"Interpretação de texto","nota":7.9},{"aluno_id":"A35","disciplina":"Português","assunto":"Gramática","nota":8.1},{"aluno_id":"A36","disciplina":"Matemática","assunto":"Funções","nota":7.3},{"aluno_id":"A36","disciplina":"Matemática","assunto":"Geometria","nota":8.9},{"aluno_id":"A36","disciplina":"Matemática","assunto":"Estatística","nota":4.5},{"aluno_id":"A36","disciplina":"Programação","assunto":"Lógica","nota":8.4},{"aluno_id":"A36","disciplina":"Programação","assunto":"Python","nota":8.6},{"aluno_id":"A36","disciplina":"Programação","assunto":"Banco de Dados","nota":8.3},{"aluno_id":"A36","disciplina":"Física","assunto":"Cinemática","nota":6.7},{"aluno_id":"A36","disciplina":"Física","assunto":"Eletricidade","nota":6.9},{"aluno_id":"A36","disciplina":"Português","assunto":"Interpretação de texto","nota":4.0},{"aluno_id":"A36","disciplina":"Português","assunto":"Gramática","nota":2.8},{"aluno_id":"A37","disciplina":"Matemática","assunto":"Funções","nota":8.6},{"aluno_id":"A37","disciplina":"Matemática","assunto":"Geometria","nota":2.5},{"aluno_id":"A37","disciplina":"Matemática","assunto":"Estatística","nota":9.7},{"aluno_id":"A37","disciplina":"Programação","assunto":"Lógica","nota":9.7},{"aluno_id":"A37","disciplina":"Programação","assunto":"Python","nota":6.6},{"aluno_id":"A37","disciplina":"Programação","assunto":"Banco de Dados","nota":8.5},{"aluno_id":"A37","disciplina":"Física","assunto":"Cinemática","nota":5.1},{"aluno_id":"A37","disciplina":"Física","assunto":"Eletricidade","nota":7.8},{"aluno_id":"A37","disciplina":"Português","assunto":"Interpretação de texto","nota":8.5},{"aluno_id":"A37","disciplina":"Português","assunto":"Gramática","nota":8.9},{"aluno_id":"A38","disciplina":"Matemática","assunto":"Funções","nota":8.8},{"aluno_id":"A38","disciplina":"Matemática","assunto":"Geometria","nota":9.0},{"aluno_id":"A38","disciplina":"Matemática","assunto":"Estatística","nota":8.2},{"aluno_id":"A38","disciplina":"Programação","assunto":"Lógica","nota":8.9},{"aluno_id":"A38","disciplina":"Programação","assunto":"Python","nota":2.6},{"aluno_id":"A38","disciplina":"Programação","assunto":"Banco de Dados","nota":5.0},{"aluno_id":"A38","disciplina":"Física","assunto":"Cinemática","nota":9.4},{"aluno_id":"A38","disciplina":"Física","assunto":"Eletricidade","nota":4.9},{"aluno_id":"A38","disciplina":"Português","assunto":"Interpretação de texto","nota":8.0},{"aluno_id":"A38","disciplina":"Português","assunto":"Gramática","nota":6.3},{"aluno_id":"A39","disciplina":"Matemática","assunto":"Funções","nota":4.9},{"aluno_id":"A39","disciplina":"Matemática","assunto":"Geometria","nota":9.4},{"aluno_id":"A39","disciplina":"Matemática","assunto":"Estatística","nota":6.8},{"aluno_id":"A39","disciplina":"Programação","assunto":"Lógica","nota":3.9},{"aluno_id":"A39","disciplina":"Programação","assunto":"Python","nota":6.6},{"aluno_id":"A39","disciplina":"Programação","assunto":"Banco de Dados","nota":9.2},{"aluno_id":"A39","disciplina":"Física","assunto":"Cinemática","nota":7.7},{"aluno_id":"A39","disciplina":"Física","assunto":"Eletricidade","nota":8.6},{"aluno_id":"A39","disciplina":"Português","assunto":"Interpretação de texto","nota":8.7},{"aluno_id":"A39","disciplina":"Português","assunto":"Gramática","nota":7.9},{"aluno_id":"A40","disciplina":"Matemática","assunto":"Funções","nota":9.3},{"aluno_id":"A40","disciplina":"Matemática","assunto":"Geometria","nota":6.5},{"aluno_id":"A40","disciplina":"Matemática","assunto":"Estatística","nota":9.8},{"aluno_id":"A40","disciplina":"Programação","assunto":"Lógica","nota":7.5},{"aluno_id":"A40","disciplina":"Programação","assunto":"Python","nota":2.4},{"aluno_id":"A40","disciplina":"Programação","assunto":"Banco de Dados","nota":5.4},{"aluno_id":"A40","disciplina":"Física","assunto":"Cinemática","nota":9.2},{"aluno_id":"A40","disciplina":"Física","assunto":"Eletricidade","nota":4.6},{"aluno_id":"A40","disciplina":"Português","assunto":"Interpretação de texto","nota":9.7},{"aluno_id":"A40","disciplina":"Português","assunto":"Gramática","nota":7.8}],"interacoes":[{"aluno_id":"A01","material_id":1,"concluiu":1,"avaliacao":5},{"aluno_id":"A01","material_id":34,"concluiu":1,"avaliacao":5},{"aluno_id":"A01","material_id":3,"concluiu":1,"avaliacao":4},{"aluno_id":"A01","material_id":10,"concluiu":1,"avaliacao":4},{"aluno_id":"A01","material_id":48,"concluiu":0,"avaliacao":2},{"aluno_id":"A01","material_id":17,"concluiu":1,"avaliacao":3},{"aluno_id":"A01","material_id":22,"concluiu":0,"avaliacao":3},{"aluno_id":"A01","material_id":23,"concluiu":1,"avaliacao":3},{"aluno_id":"A01","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A01","material_id":31,"concluiu":1,"avaliacao":3},{"aluno_id":"A02","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A02","material_id":40,"concluiu":1,"avaliacao":4},{"aluno_id":"A02","material_id":41,"concluiu":1,"avaliacao":4},{"aluno_id":"A02","material_id":44,"concluiu":1,"avaliacao":4},{"aluno_id":"A02","material_id":12,"concluiu":1,"avaliacao":4},{"aluno_id":"A02","material_id":18,"concluiu":0,"avaliacao":2},{"aluno_id":"A02","material_id":19,"concluiu":0,"avaliacao":2},{"aluno_id":"A02","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A02","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A03","material_id":3,"concluiu":1,"avaliacao":3},{"aluno_id":"A03","material_id":4,"concluiu":1,"avaliacao":5},{"aluno_id":"A03","material_id":39,"concluiu":1,"avaliacao":3},{"aluno_id":"A03","material_id":41,"concluiu":1,"avaliacao":3},{"aluno_id":"A03","material_id":47,"concluiu":1,"avaliacao":4},{"aluno_id":"A03","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A03","material_id":49,"concluiu":1,"avaliacao":4},{"aluno_id":"A03","material_id":19,"concluiu":1,"avaliacao":4},{"aluno_id":"A03","material_id":23,"concluiu":0,"avaliacao":4},{"aluno_id":"A04","material_id":1,"concluiu":1,"avaliacao":5},{"aluno_id":"A04","material_id":2,"concluiu":1,"avaliacao":3},{"aluno_id":"A04","material_id":34,"concluiu":1,"avaliacao":4},{"aluno_id":"A04","material_id":37,"concluiu":1,"avaliacao":4},{"aluno_id":"A04","material_id":42,"concluiu":1,"avaliacao":3},{"aluno_id":"A04","material_id":13,"concluiu":1,"avaliacao":4},{"aluno_id":"A04","material_id":47,"concluiu":1,"avaliacao":4},{"aluno_id":"A04","material_id":27,"concluiu":0,"avaliacao":2},{"aluno_id":"A04","material_id":32,"concluiu":1,"avaliacao":3},{"aluno_id":"A05","material_id":33,"concluiu":1,"avaliacao":3},{"aluno_id":"A05","material_id":7,"concluiu":1,"avaliacao":3},{"aluno_id":"A05","material_id":8,"concluiu":1,"avaliacao":5},{"aluno_id":"A05","material_id":9,"concluiu":1,"avaliacao":5},{"aluno_id":"A05","material_id":10,"concluiu":1,"avaliacao":4},{"aluno_id":"A05","material_id":44,"concluiu":1,"avaliacao":3},{"aluno_id":"A05","material_id":45,"concluiu":1,"avaliacao":4},{"aluno_id":"A05","material_id":17,"concluiu":1,"avaliacao":3},{"aluno_id":"A05","material_id":24,"concluiu":1,"avaliacao":3},{"aluno_id":"A06","material_id":1,"concluiu":1,"avaliacao":3},{"aluno_id":"A06","material_id":34,"concluiu":0,"avaliacao":2},{"aluno_id":"A06","material_id":43,"concluiu":1,"avaliacao":4},{"aluno_id":"A06","material_id":14,"concluiu":1,"avaliacao":4},{"aluno_id":"A06","material_id":47,"concluiu":1,"avaliacao":5},{"aluno_id":"A06","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A06","material_id":50,"concluiu":0,"avaliacao":4},{"aluno_id":"A06","material_id":20,"concluiu":0,"avaliacao":2},{"aluno_id":"A06","material_id":26,"concluiu":0,"avaliacao":2},{"aluno_id":"A07","material_id":33,"concluiu":1,"avaliacao":4},{"aluno_id":"A07","material_id":42,"concluiu":1,"avaliacao":3},{"aluno_id":"A07","material_id":43,"concluiu":0,"avaliacao":2},{"aluno_id":"A07","material_id":12,"concluiu":1,"avaliacao":3},{"aluno_id":"A07","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A07","material_id":49,"concluiu":1,"avaliacao":5},{"aluno_id":"A07","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A07","material_id":29,"concluiu":1,"avaliacao":3},{"aluno_id":"A07","material_id":31,"concluiu":1,"avaliacao":3},{"aluno_id":"A08","material_id":4,"concluiu":1,"avaliacao":3},{"aluno_id":"A08","material_id":36,"concluiu":0,"avaliacao":4},{"aluno_id":"A08","material_id":10,"concluiu":1,"avaliacao":3},{"aluno_id":"A08","material_id":15,"concluiu":0,"avaliacao":2},{"aluno_id":"A08","material_id":16,"concluiu":1,"avaliacao":4},{"aluno_id":"A08","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A08","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A08","material_id":25,"concluiu":1,"avaliacao":4},{"aluno_id":"A09","material_id":33,"concluiu":1,"avaliacao":4},{"aluno_id":"A09","material_id":34,"concluiu":1,"avaliacao":3},{"aluno_id":"A09","material_id":2,"concluiu":1,"avaliacao":5},{"aluno_id":"A09","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A09","material_id":40,"concluiu":1,"avaliacao":3},{"aluno_id":"A09","material_id":49,"concluiu":0,"avaliacao":2},{"aluno_id":"A09","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A09","material_id":26,"concluiu":1,"avaliacao":5},{"aluno_id":"A09","material_id":28,"concluiu":0,"avaliacao":4},{"aluno_id":"A10","material_id":34,"concluiu":1,"avaliacao":4},{"aluno_id":"A10","material_id":35,"concluiu":1,"avaliacao":5},{"aluno_id":"A10","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A10","material_id":7,"concluiu":1,"avaliacao":4},{"aluno_id":"A10","material_id":10,"concluiu":0,"avaliacao":5},{"aluno_id":"A10","material_id":43,"concluiu":1,"avaliacao":3},{"aluno_id":"A10","material_id":17,"concluiu":1,"avaliacao":4},{"aluno_id":"A10","material_id":22,"concluiu":1,"avaliacao":3},{"aluno_id":"A10","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A11","material_id":37,"concluiu":1,"avaliacao":5},{"aluno_id":"A11","material_id":7,"concluiu":0,"avaliacao":3},{"aluno_id":"A11","material_id":43,"concluiu":1,"avaliacao":3},{"aluno_id":"A11","material_id":11,"concluiu":0,"avaliacao":2},{"aluno_id":"A11","material_id":15,"concluiu":0,"avaliacao":2},{"aluno_id":"A11","material_id":21,"concluiu":0,"avaliacao":3},{"aluno_id":"A11","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A11","material_id":26,"concluiu":1,"avaliacao":4},{"aluno_id":"A11","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":2,"concluiu":0,"avaliacao":4},{"aluno_id":"A12","material_id":38,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":7,"concluiu":1,"avaliacao":4},{"aluno_id":"A12","material_id":40,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":9,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":39,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":6,"concluiu":1,"avaliacao":3},{"aluno_id":"A12","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A12","material_id":28,"concluiu":1,"avaliacao":5},{"aluno_id":"A12","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A13","material_id":33,"concluiu":1,"avaliacao":4},{"aluno_id":"A13","material_id":6,"concluiu":1,"avaliacao":4},{"aluno_id":"A13","material_id":10,"concluiu":1,"avaliacao":5},{"aluno_id":"A13","material_id":12,"concluiu":1,"avaliacao":4},{"aluno_id":"A13","material_id":14,"concluiu":0,"avaliacao":4},{"aluno_id":"A13","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A13","material_id":50,"concluiu":1,"avaliacao":4},{"aluno_id":"A13","material_id":19,"concluiu":1,"avaliacao":3},{"aluno_id":"A13","material_id":22,"concluiu":1,"avaliacao":3},{"aluno_id":"A13","material_id":25,"concluiu":1,"avaliacao":3},{"aluno_id":"A13","material_id":28,"concluiu":1,"avaliacao":3},{"aluno_id":"A14","material_id":4,"concluiu":0,"avaliacao":3},{"aluno_id":"A14","material_id":6,"concluiu":1,"avaliacao":3},{"aluno_id":"A14","material_id":11,"concluiu":1,"avaliacao":3},{"aluno_id":"A14","material_id":47,"concluiu":1,"avaliacao":4},{"aluno_id":"A14","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A14","material_id":50,"concluiu":1,"avaliacao":4},{"aluno_id":"A14","material_id":20,"concluiu":1,"avaliacao":5},{"aluno_id":"A14","material_id":23,"concluiu":1,"avaliacao":3},{"aluno_id":"A15","material_id":33,"concluiu":0,"avaliacao":4},{"aluno_id":"A15","material_id":34,"concluiu":0,"avaliacao":3},{"aluno_id":"A15","material_id":35,"concluiu":1,"avaliacao":4},{"aluno_id":"A15","material_id":36,"concluiu":1,"avaliacao":3},{"aluno_id":"A15","material_id":5,"concluiu":0,"avaliacao":4},{"aluno_id":"A15","material_id":3,"concluiu":0,"avaliacao":3},{"aluno_id":"A15","material_id":7,"concluiu":1,"avaliacao":5},{"aluno_id":"A15","material_id":10,"concluiu":0,"avaliacao":5},{"aluno_id":"A15","material_id":45,"concluiu":1,"avaliacao":4},{"aluno_id":"A15","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A15","material_id":26,"concluiu":0,"avaliacao":2},{"aluno_id":"A16","material_id":40,"concluiu":1,"avaliacao":3},{"aluno_id":"A16","material_id":41,"concluiu":1,"avaliacao":5},{"aluno_id":"A16","material_id":10,"concluiu":0,"avaliacao":2},{"aluno_id":"A16","material_id":11,"concluiu":0,"avaliacao":5},{"aluno_id":"A16","material_id":12,"concluiu":1,"avaliacao":4},{"aluno_id":"A16","material_id":13,"concluiu":1,"avaliacao":5},{"aluno_id":"A16","material_id":46,"concluiu":1,"avaliacao":5},{"aluno_id":"A16","material_id":45,"concluiu":0,"avaliacao":5},{"aluno_id":"A16","material_id":26,"concluiu":1,"avaliacao":4},{"aluno_id":"A16","material_id":27,"concluiu":1,"avaliacao":3},{"aluno_id":"A17","material_id":4,"concluiu":1,"avaliacao":4},{"aluno_id":"A17","material_id":36,"concluiu":1,"avaliacao":4},{"aluno_id":"A17","material_id":40,"concluiu":1,"avaliacao":5},{"aluno_id":"A17","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A17","material_id":24,"concluiu":1,"avaliacao":5},{"aluno_id":"A17","material_id":27,"concluiu":1,"avaliacao":4},{"aluno_id":"A17","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A17","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A18","material_id":33,"concluiu":1,"avaliacao":5},{"aluno_id":"A18","material_id":35,"concluiu":1,"avaliacao":4},{"aluno_id":"A18","material_id":8,"concluiu":1,"avaliacao":4},{"aluno_id":"A18","material_id":11,"concluiu":1,"avaliacao":3},{"aluno_id":"A18","material_id":44,"concluiu":0,"avaliacao":2},{"aluno_id":"A18","material_id":13,"concluiu":0,"avaliacao":4},{"aluno_id":"A18","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A18","material_id":22,"concluiu":0,"avaliacao":4},{"aluno_id":"A18","material_id":28,"concluiu":1,"avaliacao":3},{"aluno_id":"A19","material_id":39,"concluiu":1,"avaliacao":3},{"aluno_id":"A19","material_id":40,"concluiu":0,"avaliacao":2},{"aluno_id":"A19","material_id":41,"concluiu":1,"avaliacao":4},{"aluno_id":"A19","material_id":45,"concluiu":0,"avaliacao":3},{"aluno_id":"A19","material_id":46,"concluiu":1,"avaliacao":4},{"aluno_id":"A19","material_id":14,"concluiu":1,"avaliacao":4},{"aluno_id":"A19","material_id":47,"concluiu":1,"avaliacao":5},{"aluno_id":"A19","material_id":48,"concluiu":1,"avaliacao":4},{"aluno_id":"A19","material_id":13,"concluiu":0,"avaliacao":4},{"aluno_id":"A20","material_id":2,"concluiu":0,"avaliacao":5},{"aluno_id":"A20","material_id":37,"concluiu":1,"avaliacao":4},{"aluno_id":"A20","material_id":9,"concluiu":0,"avaliacao":2},{"aluno_id":"A20","material_id":10,"concluiu":1,"avaliacao":3},{"aluno_id":"A20","material_id":42,"concluiu":1,"avaliacao":4},{"aluno_id":"A20","material_id":13,"concluiu":1,"avaliacao":5},{"aluno_id":"A20","material_id":47,"concluiu":1,"avaliacao":5},{"aluno_id":"A20","material_id":17,"concluiu":1,"avaliacao":4},{"aluno_id":"A20","material_id":20,"concluiu":1,"avaliacao":3},{"aluno_id":"A20","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A21","material_id":5,"concluiu":1,"avaliacao":4},{"aluno_id":"A21","material_id":38,"concluiu":1,"avaliacao":4},{"aluno_id":"A21","material_id":8,"concluiu":0,"avaliacao":2},{"aluno_id":"A21","material_id":46,"concluiu":1,"avaliacao":3},{"aluno_id":"A21","material_id":16,"concluiu":0,"avaliacao":3},{"aluno_id":"A21","material_id":48,"concluiu":1,"avaliacao":3},{"aluno_id":"A21","material_id":50,"concluiu":1,"avaliacao":3},{"aluno_id":"A21","material_id":17,"concluiu":0,"avaliacao":2},{"aluno_id":"A21","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A21","material_id":32,"concluiu":1,"avaliacao":3},{"aluno_id":"A22","material_id":35,"concluiu":0,"avaliacao":2},{"aluno_id":"A22","material_id":36,"concluiu":1,"avaliacao":4},{"aluno_id":"A22","material_id":5,"concluiu":1,"avaliacao":3},{"aluno_id":"A22","material_id":37,"concluiu":1,"avaliacao":4},{"aluno_id":"A22","material_id":6,"concluiu":1,"avaliacao":5},{"aluno_id":"A22","material_id":40,"concluiu":1,"avaliacao":3},{"aluno_id":"A22","material_id":22,"concluiu":1,"avaliacao":4},{"aluno_id":"A22","material_id":24,"concluiu":0,"avaliacao":4},{"aluno_id":"A22","material_id":27,"concluiu":1,"avaliacao":5},{"aluno_id":"A22","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A22","material_id":30,"concluiu":1,"avaliacao":3},{"aluno_id":"A23","material_id":3,"concluiu":0,"avaliacao":2},{"aluno_id":"A23","material_id":36,"concluiu":1,"avaliacao":4},{"aluno_id":"A23","material_id":40,"concluiu":1,"avaliacao":5},{"aluno_id":"A23","material_id":9,"concluiu":0,"avaliacao":2},{"aluno_id":"A23","material_id":44,"concluiu":0,"avaliacao":2},{"aluno_id":"A23","material_id":18,"concluiu":1,"avaliacao":3},{"aluno_id":"A23","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A23","material_id":24,"concluiu":1,"avaliacao":4},{"aluno_id":"A23","material_id":29,"concluiu":1,"avaliacao":4},{"aluno_id":"A23","material_id":30,"concluiu":1,"avaliacao":3},{"aluno_id":"A24","material_id":1,"concluiu":1,"avaliacao":4},{"aluno_id":"A24","material_id":4,"concluiu":0,"avaliacao":2},{"aluno_id":"A24","material_id":38,"concluiu":1,"avaliacao":5},{"aluno_id":"A24","material_id":46,"concluiu":1,"avaliacao":3},{"aluno_id":"A24","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A24","material_id":49,"concluiu":1,"avaliacao":4},{"aluno_id":"A24","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A24","material_id":27,"concluiu":1,"avaliacao":4},{"aluno_id":"A24","material_id":28,"concluiu":1,"avaliacao":5},{"aluno_id":"A25","material_id":34,"concluiu":1,"avaliacao":3},{"aluno_id":"A25","material_id":5,"concluiu":1,"avaliacao":5},{"aluno_id":"A25","material_id":7,"concluiu":1,"avaliacao":4},{"aluno_id":"A25","material_id":8,"concluiu":0,"avaliacao":2},{"aluno_id":"A25","material_id":44,"concluiu":1,"avaliacao":3},{"aluno_id":"A25","material_id":13,"concluiu":1,"avaliacao":3},{"aluno_id":"A25","material_id":15,"concluiu":0,"avaliacao":2},{"aluno_id":"A25","material_id":18,"concluiu":1,"avaliacao":3},{"aluno_id":"A25","material_id":20,"concluiu":1,"avaliacao":4},{"aluno_id":"A25","material_id":23,"concluiu":0,"avaliacao":2},{"aluno_id":"A25","material_id":26,"concluiu":1,"avaliacao":4},{"aluno_id":"A25","material_id":28,"concluiu":0,"avaliacao":2},{"aluno_id":"A26","material_id":35,"concluiu":1,"avaliacao":3},{"aluno_id":"A26","material_id":38,"concluiu":1,"avaliacao":5},{"aluno_id":"A26","material_id":6,"concluiu":0,"avaliacao":2},{"aluno_id":"A26","material_id":40,"concluiu":1,"avaliacao":4},{"aluno_id":"A26","material_id":7,"concluiu":1,"avaliacao":4},{"aluno_id":"A26","material_id":50,"concluiu":0,"avaliacao":2},{"aluno_id":"A26","material_id":21,"concluiu":1,"avaliacao":5},{"aluno_id":"A26","material_id":24,"concluiu":1,"avaliacao":3},{"aluno_id":"A26","material_id":28,"concluiu":0,"avaliacao":4},{"aluno_id":"A26","material_id":29,"concluiu":0,"avaliacao":4},{"aluno_id":"A27","material_id":36,"concluiu":1,"avaliacao":4},{"aluno_id":"A27","material_id":39,"concluiu":1,"avaliacao":5},{"aluno_id":"A27","material_id":11,"concluiu":1,"avaliacao":3},{"aluno_id":"A27","material_id":43,"concluiu":0,"avaliacao":4},{"aluno_id":"A27","material_id":13,"concluiu":1,"avaliacao":3},{"aluno_id":"A27","material_id":48,"concluiu":1,"avaliacao":3},{"aluno_id":"A27","material_id":19,"concluiu":0,"avaliacao":2},{"aluno_id":"A27","material_id":21,"concluiu":1,"avaliacao":5},{"aluno_id":"A27","material_id":22,"concluiu":1,"avaliacao":4},{"aluno_id":"A27","material_id":25,"concluiu":1,"avaliacao":3},{"aluno_id":"A28","material_id":4,"concluiu":0,"avaliacao":2},{"aluno_id":"A28","material_id":42,"concluiu":1,"avaliacao":3},{"aluno_id":"A28","material_id":44,"concluiu":1,"avaliacao":4},{"aluno_id":"A28","material_id":45,"concluiu":1,"avaliacao":5},{"aluno_id":"A28","material_id":46,"concluiu":1,"avaliacao":5},{"aluno_id":"A28","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A28","material_id":20,"concluiu":1,"avaliacao":4},{"aluno_id":"A28","material_id":21,"concluiu":1,"avaliacao":5},{"aluno_id":"A28","material_id":26,"concluiu":1,"avaliacao":5},{"aluno_id":"A29","material_id":38,"concluiu":1,"avaliacao":4},{"aluno_id":"A29","material_id":39,"concluiu":1,"avaliacao":5},{"aluno_id":"A29","material_id":40,"concluiu":1,"avaliacao":4},{"aluno_id":"A29","material_id":11,"concluiu":1,"avaliacao":4},{"aluno_id":"A29","material_id":49,"concluiu":0,"avaliacao":3},{"aluno_id":"A29","material_id":21,"concluiu":0,"avaliacao":5},{"aluno_id":"A29","material_id":23,"concluiu":1,"avaliacao":5},{"aluno_id":"A29","material_id":28,"concluiu":1,"avaliacao":5},{"aluno_id":"A29","material_id":29,"concluiu":1,"avaliacao":3},{"aluno_id":"A29","material_id":31,"concluiu":1,"avaliacao":4},{"aluno_id":"A30","material_id":33,"concluiu":1,"avaliacao":3},{"aluno_id":"A30","material_id":34,"concluiu":1,"avaliacao":5},{"aluno_id":"A30","material_id":6,"concluiu":0,"avaliacao":4},{"aluno_id":"A30","material_id":8,"concluiu":1,"avaliacao":4},{"aluno_id":"A30","material_id":10,"concluiu":1,"avaliacao":5},{"aluno_id":"A30","material_id":15,"concluiu":0,"avaliacao":2},{"aluno_id":"A30","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A30","material_id":22,"concluiu":1,"avaliacao":4},{"aluno_id":"A30","material_id":29,"concluiu":0,"avaliacao":2},{"aluno_id":"A30","material_id":32,"concluiu":1,"avaliacao":5},{"aluno_id":"A31","material_id":34,"concluiu":1,"avaliacao":3},{"aluno_id":"A31","material_id":10,"concluiu":1,"avaliacao":3},{"aluno_id":"A31","material_id":43,"concluiu":1,"avaliacao":4},{"aluno_id":"A31","material_id":42,"concluiu":1,"avaliacao":5},{"aluno_id":"A31","material_id":13,"concluiu":1,"avaliacao":3},{"aluno_id":"A31","material_id":12,"concluiu":1,"avaliacao":5},{"aluno_id":"A31","material_id":47,"concluiu":1,"avaliacao":5},{"aluno_id":"A31","material_id":48,"concluiu":1,"avaliacao":3},{"aluno_id":"A31","material_id":50,"concluiu":0,"avaliacao":5},{"aluno_id":"A32","material_id":35,"concluiu":1,"avaliacao":5},{"aluno_id":"A32","material_id":7,"concluiu":1,"avaliacao":4},{"aluno_id":"A32","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A32","material_id":8,"concluiu":1,"avaliacao":3},{"aluno_id":"A32","material_id":43,"concluiu":1,"avaliacao":3},{"aluno_id":"A32","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A32","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A32","material_id":32,"concluiu":1,"avaliacao":3},{"aluno_id":"A33","material_id":34,"concluiu":1,"avaliacao":3},{"aluno_id":"A33","material_id":41,"concluiu":1,"avaliacao":4},{"aluno_id":"A33","material_id":11,"concluiu":1,"avaliacao":4},{"aluno_id":"A33","material_id":17,"concluiu":0,"avaliacao":4},{"aluno_id":"A33","material_id":18,"concluiu":1,"avaliacao":5},{"aluno_id":"A33","material_id":49,"concluiu":1,"avaliacao":3},{"aluno_id":"A33","material_id":20,"concluiu":1,"avaliacao":4},{"aluno_id":"A33","material_id":23,"concluiu":1,"avaliacao":4},{"aluno_id":"A33","material_id":29,"concluiu":1,"avaliacao":4},{"aluno_id":"A33","material_id":32,"concluiu":1,"avaliacao":3},{"aluno_id":"A34","material_id":33,"concluiu":0,"avaliacao":5},{"aluno_id":"A34","material_id":34,"concluiu":1,"avaliacao":5},{"aluno_id":"A34","material_id":4,"concluiu":1,"avaliacao":3},{"aluno_id":"A34","material_id":8,"concluiu":1,"avaliacao":5},{"aluno_id":"A34","material_id":10,"concluiu":1,"avaliacao":4},{"aluno_id":"A34","material_id":11,"concluiu":1,"avaliacao":5},{"aluno_id":"A34","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A34","material_id":21,"concluiu":1,"avaliacao":4},{"aluno_id":"A34","material_id":26,"concluiu":1,"avaliacao":5},{"aluno_id":"A35","material_id":38,"concluiu":1,"avaliacao":3},{"aluno_id":"A35","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A35","material_id":12,"concluiu":1,"avaliacao":4},{"aluno_id":"A35","material_id":48,"concluiu":1,"avaliacao":3},{"aluno_id":"A35","material_id":49,"concluiu":1,"avaliacao":4},{"aluno_id":"A35","material_id":22,"concluiu":1,"avaliacao":5},{"aluno_id":"A35","material_id":23,"concluiu":1,"avaliacao":3},{"aluno_id":"A35","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A35","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A35","material_id":30,"concluiu":0,"avaliacao":5},{"aluno_id":"A36","material_id":35,"concluiu":0,"avaliacao":3},{"aluno_id":"A36","material_id":42,"concluiu":1,"avaliacao":5},{"aluno_id":"A36","material_id":44,"concluiu":1,"avaliacao":4},{"aluno_id":"A36","material_id":46,"concluiu":0,"avaliacao":4},{"aluno_id":"A36","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A36","material_id":16,"concluiu":1,"avaliacao":3},{"aluno_id":"A36","material_id":48,"concluiu":1,"avaliacao":4},{"aluno_id":"A36","material_id":49,"concluiu":1,"avaliacao":3},{"aluno_id":"A37","material_id":36,"concluiu":1,"avaliacao":3},{"aluno_id":"A37","material_id":42,"concluiu":0,"avaliacao":3},{"aluno_id":"A37","material_id":44,"concluiu":1,"avaliacao":3},{"aluno_id":"A37","material_id":13,"concluiu":1,"avaliacao":4},{"aluno_id":"A37","material_id":46,"concluiu":1,"avaliacao":3},{"aluno_id":"A37","material_id":50,"concluiu":1,"avaliacao":4},{"aluno_id":"A37","material_id":20,"concluiu":0,"avaliacao":2},{"aluno_id":"A37","material_id":28,"concluiu":1,"avaliacao":3},{"aluno_id":"A37","material_id":32,"concluiu":1,"avaliacao":5},{"aluno_id":"A38","material_id":1,"concluiu":0,"avaliacao":2},{"aluno_id":"A38","material_id":34,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":35,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":36,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":47,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":15,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":19,"concluiu":1,"avaliacao":5},{"aluno_id":"A38","material_id":22,"concluiu":1,"avaliacao":4},{"aluno_id":"A38","material_id":27,"concluiu":1,"avaliacao":3},{"aluno_id":"A38","material_id":29,"concluiu":1,"avaliacao":5},{"aluno_id":"A39","material_id":33,"concluiu":0,"avaliacao":2},{"aluno_id":"A39","material_id":2,"concluiu":0,"avaliacao":3},{"aluno_id":"A39","material_id":8,"concluiu":1,"avaliacao":4},{"aluno_id":"A39","material_id":15,"concluiu":1,"avaliacao":5},{"aluno_id":"A39","material_id":17,"concluiu":1,"avaliacao":4},{"aluno_id":"A39","material_id":18,"concluiu":1,"avaliacao":5},{"aluno_id":"A39","material_id":28,"concluiu":1,"avaliacao":4},{"aluno_id":"A39","material_id":31,"concluiu":1,"avaliacao":4},{"aluno_id":"A40","material_id":3,"concluiu":1,"avaliacao":4},{"aluno_id":"A40","material_id":39,"concluiu":1,"avaliacao":4},{"aluno_id":"A40","material_id":9,"concluiu":1,"avaliacao":3},{"aluno_id":"A40","material_id":20,"concluiu":1,"avaliacao":4},{"aluno_id":"A40","material_id":21,"concluiu":1,"avaliacao":3},{"aluno_id":"A40","material_id":25,"concluiu":1,"avaliacao":5},{"aluno_id":"A40","material_id":26,"concluiu":1,"avaliacao":4},{"aluno_id":"A40","material_id":30,"concluiu":1,"avaliacao":5}]};
+
+/*MODELO*/
+const NOTA_DE_CORTE = 6.0, PESO_CONTEUDO = 0.6, PESO_COLABORATIVO = 0.4;
+const CHAVE = "estudamais_interacoes_v1";
+
+let interacoes = DADOS.interacoes.map(x => ({...x}));
+try { const salvo = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(salvo)) interacoes = salvo; } catch (e) {}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(interacoes)); } catch (e) {} }
+
+// ---- Conteúdo das disciplinas do curso (EDITE AQUI para treinar o assistente) ----
+// Cada linha: [disciplina, assunto, [palavras-chave], [dicas de estudo]]
+const CONTEUDO = [
+ ["Matemática", "Trigonometria", ["trigonometria","seno","cosseno","tangente"], ["Decore o triângulo retângulo: seno = cateto oposto / hipotenusa, cosseno = cateto adjacente / hipotenusa, tangente = oposto / adjacente.","Aprenda a tabela dos ângulos de 30°, 45° e 60° e use o ciclo trigonométrico para os outros.","Resolva primeiro problemas com o triângulo desenhado e só depois os de ciclo e equações."]],
+ ["Matemática", "Matrizes e determinantes", ["matriz","determinante"], ["Treine somar e multiplicar matrizes 2x2 à mão antes das maiores.","Lembre que na multiplicação vale linha por coluna e a ordem importa.","Em determinantes 2x2 use diagonal principal menos secundária; em 3x3 use a regra de Sarrus."]],
+ ["Matemática", "Probabilidade", ["probabilidade"], ["Comece sempre listando o espaço amostral (todos os resultados possíveis).","Use casos favoráveis dividido por casos possíveis e simplifique a fração.","Em eventos em sequência, pergunte se um depende do outro antes de multiplicar."]],
+ ["Matemática", "Análise combinatória", ["combinatoria","permutacao","arranjo","combinacao","fatorial"], ["Pergunte sempre: a ordem importa? Se sim, é arranjo ou permutação; se não, é combinação.","Use o princípio multiplicativo: multiplique as possibilidades de cada etapa.","Treine fatorial com números pequenos e simplifique antes de calcular."]],
+ ["Língua Portuguesa", "Literatura brasileira", ["literatura","romantismo","realismo","modernismo","parnasianismo","simbolismo","naturalismo","arcadismo"], ["Monte uma linha do tempo com as escolas literárias, as datas e os autores principais.","Para cada escola, anote 3 características e um exemplo de obra.","Leia resumos e trechos das obras pedidas e compare o que muda de uma escola para outra."]],
+ ["Língua Portuguesa", "Redação e argumentação", ["redacao","dissertacao","argumentacao","argumento","tese"], ["Planeje antes de escrever: tese, dois argumentos e uma proposta de solução.","Use conectivos para ligar os parágrafos (além disso, portanto, no entanto).","Releia procurando repetições, erros de concordância e frases longas demais."]],
+ ["Língua Portuguesa", "Sintaxe", ["sintaxe","sujeito","predicado","oracao"], ["Ache o verbo primeiro; depois pergunte 'quem?' para achar o sujeito.","Separe a oração em sujeito e predicado antes de classificar os termos.","Treine com frases curtas e aumente o tamanho aos poucos."]],
+ ["Programação Web", "HTML e CSS", ["html","css","flexbox","layout"], ["Monte primeiro a estrutura em HTML (títulos, listas, seções) e só depois estilize com CSS.","Use o 'inspecionar elemento' do navegador para ver o que cada regra CSS faz.","Treine flexbox em exercícios pequenos, como menu, cartões e rodapé."]],
+ ["Programação Web", "JavaScript", ["javascript","dom","evento"], ["Escreva pequenos scripts e teste cada um no console do navegador.","Entenda a sequência: selecionar um elemento, escutar um evento e alterar a página.","Quando der erro, leia a mensagem do console: ela indica a linha do problema."]],
+ ["Programação Web", "Servidor e APIs", ["api","servidor","flask","http","rota","requisicao","backend"], ["Entenda o caminho: o navegador faz uma requisição e o servidor responde.","Teste cada rota separadamente antes de ligar com a página.","Retorne os dados em JSON e confira no navegador antes de usar no JavaScript."]],
+ ["Análise e Projeto de Sistemas", "Requisitos de software", ["requisito","funcionais","levantamento"], ["Separe requisitos funcionais (o que o sistema faz) dos não funcionais (como ele deve se comportar).","Escreva cada requisito como uma frase curta e testável.","Converse com quem vai usar o sistema para descobrir o que realmente precisa."]],
+ ["Análise e Projeto de Sistemas", "Diagramas UML", ["uml","diagrama","classes"], ["Aprenda um diagrama por vez: casos de uso, classes e sequência.","Em casos de uso, ligue cada ator ao que ele faz no sistema.","Treine desenhando o diagrama de um sistema que você conhece, como a biblioteca da escola."]],
+ ["Análise e Projeto de Sistemas", "Modelagem de dados", ["entidade","relacionamento","modelagem","cardinalidade"], ["Liste as entidades (as 'coisas' do sistema) e seus atributos.","Defina como elas se relacionam e a cardinalidade (um para muitos, muitos para muitos).","Confira se cada tabela tem chave primária e se as ligações usam chaves estrangeiras."]],
+ ["Análise e Projeto de Sistemas", "Metodologias ágeis", ["scrum","agil","ageis","kanban","sprint","metodologia"], ["Entenda os papéis, eventos e artefatos do Scrum e como se conectam.","Monte um quadro Kanban com as tarefas do seu projeto: a fazer, fazendo e feito.","Divida o trabalho em entregas pequenas e revise o que aprendeu a cada sprint."]],
+ ["Projeto Integrador", "Planejamento de projeto", ["cronograma","justificativa","planejamento"], ["Defina o problema, o objetivo geral e 3 objetivos específicos.","Monte um cronograma com datas e responsáveis para cada etapa.","Escreva a justificativa respondendo: por que esse projeto é importante para a escola?"]],
+ ["Projeto Integrador", "Apresentação do projeto", ["apresentacao","seminario","slides","pitch"], ["Conte uma história: problema, solução, como funciona e resultado.","Use poucas palavras por slide e treine em voz alta com cronômetro.","Divida as falas entre o grupo e ensaie a demonstração ao vivo."]],
+ ["Projeto Integrador", "Git e GitHub", ["git","github","commit","repositorio"], ["Aprenda o ciclo básico: add, commit e push.","Faça commits pequenos, com mensagens que explicam o que mudou.","Use o repositório para trabalhar em grupo e combine quem mexe em cada arquivo."]],
+ ["Inteligência Artificial", "Aprendizado de máquina", ["machine","learning","aprendizado","treinamento"], ["Entenda as etapas: coletar dados, treinar, testar e usar o modelo.","Separe sempre dados de treino e de teste para saber se o modelo realmente aprendeu.","Compare dois algoritmos simples, como árvore de decisão e k-NN, no mesmo conjunto de dados."]],
+ ["Inteligência Artificial", "Ética e riscos da IA", ["etica","vies","privacidade","lgpd","riscos"], ["Pense em quem pode ser prejudicado quando a IA erra ou usa dados pessoais.","Aprenda o que é viés nos dados e dê um exemplo.","Relacione com a LGPD: que dados podem ser coletados e para quê."]],
+ ["Inteligência Artificial", "Sistemas de recomendação", ["recomendacao","recomendar","idf","knn","filtragem"], ["Diferencie filtragem por conteúdo (itens parecidos) e colaborativa (usuários parecidos).","Entenda a similaridade do cosseno com exemplos de 2 ou 3 itens.","Teste o seu sistema escondendo um item e vendo se ele é recomendado."]],
+ ["Inglês", "Tempos verbais em inglês", ["tense","past","future","continuous","irregular"], ["Estude um tempo verbal por vez e escreva 5 frases suas em cada um.","Memorize os verbos irregulares mais comuns em grupos.","Compare a frase em português com a em inglês para perceber quando usar cada tempo."]],
+ ["Inglês", "Vocabulário e leitura em inglês", ["vocabulario","vocabulary","reading","cognato"], ["Leia textos curtos e sublinhe as palavras que você não conhece.","Aprenda os cognatos (palavras parecidas com o português) para ganhar vocabulário rápido.","Faça cartões de palavras com a frase de exemplo, não só a tradução."]],
+ ["Inglês", "Inglês técnico de informática", ["technical","informatica"], ["Monte um glossário com os termos de informática em inglês que você já vê no dia a dia.","Leia tutoriais simples e anote as palavras que se repetem.","Treine escrever mensagens de commit e comentários de código em inglês."]],
+ ["Biologia", "Classificação dos seres vivos", ["taxonomia","reino","especie","filo","classificacao"], ["Decore a ordem: reino, filo, classe, ordem, família, gênero e espécie.","Aprenda as características de cada reino em uma tabela comparativa.","Treine classificando animais e plantas que você conhece."]],
+ ["Biologia", "Vírus, bactérias e protozoários", ["virus","bacteria","protozoario","microorganismo"], ["Monte uma tabela com características, transmissão e prevenção de cada grupo.","Diferencie bem vírus (não são células) de bactérias (células procariontes).","Relacione cada doença com o agente que a causa."]],
+ ["Biologia", "Botânica", ["botanica","planta","fotossintese","briofita","angiosperma"], ["Faça um esquema dos grandes grupos: briófitas, pteridófitas, gimnospermas e angiospermas.","Desenhe e nomeie as partes da planta: raiz, caule, folha, flor e fruto.","Entenda a fotossíntese em etapas: luz, água, gás carbônico e produção de glicose."]],
+ ["Biologia", "Fisiologia humana", ["fisiologia","digestorio","respiratorio","circulatorio"], ["Estude um sistema por vez (digestório, respiratório, circulatório) com um esquema desenhado.","Para cada órgão, anote a função em uma frase.","Explique em voz alta o caminho do alimento ou do ar pelo corpo."]],
+ ["Educação Física", "Esportes coletivos", ["esporte","futebol","volei","basquete","handebol"], ["Leia as regras oficiais básicas de cada modalidade e anote as principais.","Estude os fundamentos: passe, drible, saque, defesa e posicionamento.","Assista a partidas pensando na tática: onde cada jogador se posiciona."]],
+ ["Educação Física", "Saúde e qualidade de vida", ["saude","sedentarismo","alongamento","aerobico","imc"], ["Diferencie atividade aeróbica (resistência) de exercícios de força.","Entenda a importância do aquecimento e do alongamento para evitar lesões.","Relacione hábitos (sono, alimentação, movimento) com a saúde no dia a dia."]],
+ ["Educação Física", "Jogos, ginástica e dança", ["ginastica","danca","ritmo"], ["Pesquise a origem e as características de cada prática.","Treine os movimentos básicos aos poucos e em grupo.","Anote os termos novos e o que cada um significa."]],
+ ["Geografia", "Geopolítica e globalização", ["geopolitica","globalizacao","blocos","otan","onu"], ["Monte um mapa mental dos principais blocos econômicos e dos países de cada um.","Relacione fatos atuais com os conceitos de globalização e geopolítica.","Estude uma linha do tempo dos grandes acontecimentos mundiais do século XX."]],
+ ["Geografia", "População e demografia", ["demografia","populacao","migracao","natalidade","piramide"], ["Aprenda a ler uma pirâmide etária: base, meio e topo.","Diferencie natalidade, mortalidade e crescimento vegetativo.","Relacione as migrações com causas econômicas, sociais e ambientais."]],
+ ["Geografia", "Urbanização", ["urbanizacao","urbano","metropole","conurbacao"], ["Diferencie urbanização, metropolização e conurbação com um exemplo de cidade brasileira.","Liste os problemas urbanos (moradia, trânsito, saneamento) e possíveis soluções.","Compare a urbanização do Brasil com a de outros países."]],
+ ["Geografia", "Clima e meio ambiente", ["clima","climatico","aquecimento","desmatamento","sustentabilidade"], ["Diferencie tempo e clima e aprenda os principais fatores climáticos.","Estude os biomas brasileiros em uma tabela: clima, vegetação e ameaças.","Relacione ações humanas com o aquecimento global e propostas de sustentabilidade."]],
+ ["História", "Brasil Colônia", ["colonia","colonial","capitanias","engenho","bandeirantes"], ["Monte uma linha do tempo dos principais períodos e fatos da colônia.","Relacione a economia (pau-brasil, açúcar, ouro) com a mão de obra usada em cada fase.","Entenda a organização política: capitanias, governo-geral e a relação com Portugal."]],
+ ["História", "Revolução Industrial", ["revolucao","industrial","industrializacao","capitalismo"], ["Diferencie as fases da Revolução Industrial e as principais invenções de cada uma.","Relacione as mudanças no trabalho e na vida nas cidades.","Compare a produção artesanal com a produção em fábricas."]],
+ ["História", "Revolução Francesa", ["revolucao","francesa","jacobinos","iluminismo","bastilha","napoleao"], ["Organize as causas, as fases e as consequências em um esquema.","Relacione as ideias do Iluminismo com os acontecimentos.","Decore as datas-chave, como a Queda da Bastilha em 1789."]],
+ ["História", "Brasil Império", ["imperio","imperial","regencia","reinado"], ["Divida o período em Primeiro Reinado, Regências e Segundo Reinado.","Relacione a economia do café e a escravidão com o fim do Império.","Entenda os fatores que levaram à Abolição e à Proclamação da República."]],
+ ["Química", "Soluções e concentração", ["solucao","molaridade","diluicao","soluto","solvente"], ["Diferencie soluto, solvente e solução com exemplos do dia a dia.","Memorize as fórmulas de concentração e confira sempre as unidades.","Na diluição, lembre que a quantidade de soluto não muda."]],
+ ["Química", "Termoquímica", ["termoquimica","entalpia","endotermica","exotermica"], ["Diferencie reações exotérmicas (liberam calor) de endotérmicas (absorvem calor).","Aprenda a ler o gráfico de energia da reação.","Treine a Lei de Hess somando equações e ajustando os sinais."]],
+ ["Química", "Cinética química", ["cinetica","catalisador","colisao"], ["Relacione a velocidade da reação com temperatura, concentração, superfície de contato e catalisador.","Entenda a teoria das colisões com um desenho.","Interprete gráficos de concentração por tempo."]],
+ ["Química", "Equilíbrio químico", ["equilibrio","reversivel"], ["Entenda que no equilíbrio as velocidades das reações direta e inversa são iguais.","Aprenda o Princípio de Le Chatelier com exemplos de mudança de temperatura e pressão.","Treine a expressão da constante de equilíbrio com reações simples."]]
+];
+const ORDEM_DISC = ["Matemática","Língua Portuguesa","Programação","Programação Web","Análise e Projeto de Sistemas","Projeto Integrador","Inteligência Artificial","Inglês","Física","Química","Biologia","Geografia","História","Educação Física"];
+const ordemDisc = d => { const i = ORDEM_DISC.indexOf(d); return i < 0 ? 99 : i; };
+DADOS.materiais.forEach(m => { if (m.disciplina === "Português") m.disciplina = "Língua Portuguesa"; });
+DADOS.notas.forEach(n => { if (n.disciplina === "Português") n.disciplina = "Língua Portuguesa"; });
+const MODELOS_MAT = [["vídeo","básico","{a}: introdução",15],["texto","básico","Resumo de {a}",10],["vídeo","intermediário","{a} na prática",25],["exercício","intermediário","Lista de exercícios de {a}",30],["exercício","avançado","Desafios de {a}",45]];
+let proxId = Math.max(...DADOS.materiais.map(m => m.material_id)) + 1;
+CONTEUDO.forEach(([disciplina, assunto]) => MODELOS_MAT.forEach(([formato, nivel, modelo, duracao_min]) =>
+  DADOS.materiais.push({ material_id: proxId++, titulo: modelo.replace("{a}", assunto), disciplina, assunto, nivel, formato, duracao_min })));
+
+const materiais = DADOS.materiais, alunos = DADOS.alunos, notas = DADOS.notas;
+const nM = materiais.length;
+const idxMaterial = new Map(materiais.map((m, i) => [m.material_id, i]));
+
+// ---- TF-IDF (igual ao TfidfVectorizer do scikit-learn) ----
+const tokenizar = t => t.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [];
+const docs = materiais.map(m => tokenizar(`${m.disciplina} ${m.assunto} ${m.titulo}`));
+const vocab = new Map();
+docs.forEach(ts => ts.forEach(t => { if (!vocab.has(t)) vocab.set(t, vocab.size); }));
+const df = new Array(vocab.size).fill(0);
+docs.forEach(ts => new Set(ts).forEach(t => df[vocab.get(t)]++));
+const idf = df.map(d => Math.log((1 + nM) / (1 + d)) + 1);
+function vetorizar(tokens) {
+  const v = new Map();
+  tokens.forEach(t => { if (vocab.has(t)) { const j = vocab.get(t); v.set(j, (v.get(j) || 0) + 1); } });
+  let norma = 0;
+  for (const [j, c] of v) { const x = c * idf[j]; v.set(j, x); norma += x * x; }
+  norma = Math.sqrt(norma) || 1;
+  for (const [j, x] of v) v.set(j, x / norma);
+  return v;
+}
+const matrizMateriais = docs.map(vetorizar);
+function cosseno(a, b) { let s = 0; for (const [j, x] of a) { const y = b.get(j); if (y) s += x * y; } return s; }
+
+// ---- Pontuação por conteúdo ----
+const notasDe = id => notas.filter(n => n.aluno_id === id);
+const alunoPorId = id => alunos.find(a => a.aluno_id === id);
+
+function pontuacaoConteudo(id) {
+  const ns = notasDe(id);
+  let fracas = ns.filter(n => n.nota < NOTA_DE_CORTE);
+  if (!fracas.length) fracas = [...ns].sort((a, b) => a.nota - b.nota).slice(0, 2);
+  let sim = new Array(nM).fill(0);
+  fracas.forEach(r => {
+    const q = vetorizar(tokenizar(`${r.disciplina} ${r.assunto}`));
+    const peso = (10 - r.nota) / 10;
+    matrizMateriais.forEach((d, i) => { sim[i] = Math.max(sim[i], cosseno(q, d) * peso); });
+  });
+  const mx = Math.max(...sim);
+  if (mx > 0) sim = sim.map(s => s / mx);
+  const pref = alunoPorId(id).formato_preferido;
+  const notaPor = Object.fromEntries(ns.map(n => [n.assunto, n.nota]));
+  const nivelIdeal = a => { const n = a in notaPor ? notaPor[a] : 7; return n < 4.5 ? "básico" : n < 6.5 ? "intermediário" : "avançado"; };
+  return materiais.map((m, i) =>
+    0.7 * sim[i] + 0.15 * (m.formato === pref ? 1 : 0) + 0.15 * (m.nivel === nivelIdeal(m.assunto) ? 1 : 0));
+}
+
+// ---- Pontuação colaborativa (k-NN com distância do cosseno) ----
+function matrizAvaliacoes() {
+  const mat = new Map(alunos.map(a => [a.aluno_id, new Array(nM).fill(0)]));
+  interacoes.forEach(x => { const l = mat.get(x.aluno_id), j = idxMaterial.get(x.material_id); if (l && j !== undefined) l[j] = x.avaliacao; });
+  return mat;
+}
+function distCos(a, b) {
+  let p = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { p += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return na && nb ? 1 - p / Math.sqrt(na * nb) : 1;
+}
+function pontuacaoColaborativa(id, mat, k = 5) {
+  const linha = mat.get(id);
+  if (!linha || linha.every(v => v === 0)) return [new Array(nM).fill(0), false];
+  const ordem = alunos.map((a, i) => ({ id: a.aluno_id, i, d: distCos(linha, mat.get(a.aluno_id)) }))
+    .sort((x, y) => x.d - y.d || x.i - y.i).slice(0, k + 1)
+    .filter(v => v.id !== id).slice(0, k);
+  const pred = new Array(nM).fill(0);
+  for (let j = 0; j < nM; j++) {
+    let num = 0, den = 0;
+    ordem.forEach(v => { const s = 1 - v.d, r = mat.get(v.id)[j]; num += s * r; if (r > 0) den += s; });
+    pred[j] = den > 0 ? num / den / 5 : 0;
+  }
+  return [pred, true];
+}
+
+// ---- Recomendação final ----
+function perfil(id) {
+  const a = alunoPorId(id);
+  return { ...a, dificuldades: notasDe(id).filter(n => n.nota < NOTA_DE_CORTE).sort((x, y) => x.nota - y.nota) };
+}
+const f1 = n => n.toFixed(1).replace(".", ",");
+function recomendar(id, quantidade = 5) {
+  const cont = pontuacaoConteudo(id);
+  const [colab, tem] = pontuacaoColaborativa(id, matrizAvaliacoes());
+  const final = cont.map((c, i) => tem ? PESO_CONTEUDO * c + PESO_COLABORATIVO * colab[i] : c);
+  const usou = new Set(interacoes.filter(x => x.aluno_id === id).map(x => x.material_id));
+  const notaPor = Object.fromEntries(notasDe(id).map(n => [n.assunto, n.nota]));
+  const ordem = final.map((v, i) => i).sort((a, b) => final[b] - final[a] || a - b);
+  const res = [];
+  for (const i of ordem) {
+    const m = materiais[i];
+    if (usou.has(m.material_id)) continue;
+    const nota = m.assunto in notaPor ? notaPor[m.assunto] : 10;
+    let motivo;
+    if (nota < NOTA_DE_CORTE) motivo = `Você tem dificuldade em ${m.assunto} (nota ${f1(nota)})`;
+    else if (colab[i] >= 0.7) motivo = "Alunos parecidos com você avaliaram bem este material";
+    else motivo = "Combina com o seu perfil de estudo";
+    if (tem && colab[i] >= 0.7 && nota < NOTA_DE_CORTE) motivo += " e alunos parecidos gostaram";
+    res.push({ ...m, pontuacao: Math.round(final[i] * 1000) / 1000, motivo });
+    if (res.length === quantidade) break;
+  }
+  return res;
+}
+function registrar(id, materialId, avaliacao) {
+  interacoes = interacoes.filter(x => !(x.aluno_id === id && x.material_id === materialId));
+  interacoes.push({ aluno_id: id, material_id: materialId, concluiu: avaliacao >= 3 ? 1 : 0, avaliacao });
+  salvar();
+}
+function painelProfessor() {
+  const grupos = new Map();
+  notas.forEach(n => { const g = grupos.get(n.assunto) || { disciplina: n.disciplina, soma: 0, c: 0, fracos: new Set() };
+    g.soma += n.nota; g.c++; if (n.nota < NOTA_DE_CORTE) g.fracos.add(n.aluno_id); grupos.set(n.assunto, g); });
+  const assuntos = [...grupos].map(([assunto, g]) => ({ assunto, disciplina: g.disciplina,
+    media: Math.round(g.soma / g.c * 10) / 10, dificuldade: g.fracos.size })).sort((a, b) => a.media - b.media);
+  const por = new Map();
+  interacoes.forEach(x => { const p = por.get(x.material_id) || { s: 0, c: 0 }; p.s += x.avaliacao; p.c++; por.set(x.material_id, p); });
+  const melhores = [...por].filter(([, p]) => p.c >= 3)
+    .map(([mid, p]) => ({ ...materiais[idxMaterial.get(mid)], media: Math.round(p.s / p.c * 10) / 10, n: p.c }))
+    .sort((a, b) => b.media - a.media || b.n - a.n).slice(0, 5);
+  return { assuntos, melhores };
+}
+
+// ---- Plano de estudo dinâmico ("Meu estudo") ----
+const DICAS = {
+ "Funções":["Monte uma tabela de valores (x e y) e desenhe o gráfico antes de resolver.","Refaça 3 exercícios resolvidos sem olhar e compare onde errou.","Explique em voz alta o que são o coeficiente angular e o linear."],
+ "Geometria":["Desenhe a figura do problema e marque os dados nela.","Monte uma folha com as fórmulas e escreva quando usar cada uma.","Resolva primeiro os exercícios simples e depois os que misturam figuras."],
+ "Estatística":["Calcule média, mediana e moda à mão, com poucos números, antes de usar fórmulas.","Monte gráficos com dados reais, como as suas notas.","Escreva com suas palavras o que cada medida diz sobre os dados."],
+ "Lógica":["Escreva o passo a passo em português antes de programar.","Teste o algoritmo com um exemplo pequeno, simulando cada passo no papel.","Resolva um exercício novo por dia, mesmo que pequeno."],
+ "Python":["Digite o código você mesmo em vez de copiar e rode a cada mudança.","Quando der erro, leia a mensagem com calma: ela mostra a linha e o motivo.","Faça pequenos programas seus, como uma calculadora ou um jogo de adivinhação."],
+ "Banco de Dados":["Desenhe as tabelas e as ligações entre elas antes de escrever consultas.","Pratique SELECT em um banco pequeno, mudando uma condição por vez.","Explique para um colega a diferença entre chave primária e estrangeira."],
+ "Cinemática":["Faça um desenho do movimento e marque posição, velocidade e tempo.","Anote as unidades em cada passo para evitar erros de conversão.","Resolva o mesmo problema pela fórmula e pelo gráfico para entender a relação."],
+ "Eletricidade":["Desenhe o circuito e marque tensão, corrente e resistência.","Treine a relação entre tensão, corrente e resistência com exemplos do dia a dia.","Monte circuitos simples em um simulador gratuito para ver o resultado."],
+ "Interpretação de texto":["Leia primeiro as perguntas e depois o texto, sublinhando as respostas.","Resuma cada parágrafo em uma frase.","Volte ao texto para comprovar cada alternativa; não responda de memória."],
+ "Gramática":["Estude uma regra por vez e escreva 5 frases suas usando ela.","Mantenha um caderno com seus erros mais comuns e revise toda semana.","Leia seus textos em voz alta para perceber erros de concordância."]
+};
+const DICAS_GERAIS = ["Estude em blocos de 25 minutos, com 5 de pausa.","Comece pelo assunto mais difícil, quando a cabeça está descansada.","Revise no dia seguinte e de novo depois de uma semana."];
+const ORD_NIVEL = { "básico": 0, "intermediário": 1, "avançado": 2 };
+
+function listaAssuntos() {
+  const vistos = new Map();
+  materiais.forEach(m => { if (!vistos.has(m.assunto)) vistos.set(m.assunto, m.disciplina); });
+  return [...vistos].map(([assunto, disciplina]) => ({ assunto, disciplina })).sort((a, b) => ordemDisc(a.disciplina) - ordemDisc(b.disciplina));
+}
+// itens: [{assunto, nivel}] com nivel = básico | intermediário | avançado
+function montarPlano(itens, formatoPref) {
+  const por = new Map();
+  interacoes.forEach(x => { const p = por.get(x.material_id) || { s: 0, c: 0 }; p.s += x.avaliacao; p.c++; por.set(x.material_id, p); });
+  const ordem = [...itens].sort((a, b) => ORD_NIVEL[a.nivel] - ORD_NIVEL[b.nivel]);
+  return ordem.map(it => {
+    const cand = materiais.filter(m => m.assunto === it.assunto).map(m => {
+      const nv = 1 - Math.abs(ORD_NIVEL[m.nivel] - ORD_NIVEL[it.nivel]) / 2;
+      const fm = formatoPref === "qualquer" ? 0.5 : (m.formato === formatoPref ? 1 : 0);
+      const p = por.get(m.material_id), av = p && p.c >= 3 ? p.s / p.c / 5 : 0.5;
+      return { ...m, pont: 0.5 * nv + 0.3 * fm + 0.2 * av };
+    }).sort((a, b) => b.pont - a.pont).slice(0, 3);
+    return { assunto: it.assunto, disciplina: cand.length ? cand[0].disciplina : "", nivel: it.nivel,
+             dicas: DICAS[it.assunto] || [], materiais: cand, minutos: cand.reduce((s, m) => s + m.duracao_min, 0) };
+  });
+}
+// ---- Assistente: entende a mensagem e monta o plano ----
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const radical = w => w.replace(/(oes|aes)$/, "ao").replace(/s$/, "");
+const palavras = t => (norm(t).match(/[a-z0-9]{3,}/g) || []).map(radical);
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function forca(w, k) {  // quão parecida é a palavra do aluno (w) com a palavra-chave (k)
+  if (w === k) return 1;
+  if (w.length >= 6 && k.length >= 6 && (w.startsWith(k) || k.startsWith(w))) return 0.9;
+  const d = lev(w, k);
+  if (k.length >= 6 && d <= 1) return 0.8;
+  if (k.length >= 12 && d <= 2) return 0.7;
+  return 0;
+}
+const SINONIMOS = {
+  "Geometria": ["geometria", "triangulo", "circulo", "perimetro", "angulo", "area"],
+  "Funções": ["funcao", "afim", "grafico", "equacao"],
+  "Estatística": ["estatistica", "media", "mediana", "moda"],
+  "Lógica": ["logica", "algoritmo", "fluxograma", "condicional"],
+  "Python": ["python", "programar", "codigo"],
+  "Banco de Dados": ["banco", "sql", "consulta"],
+  "Cinemática": ["cinematica", "velocidade", "movimento", "aceleracao"],
+  "Eletricidade": ["eletricidade", "circuito", "corrente", "tensao", "resistencia", "eletrica"],
+  "Interpretação de texto": ["interpretacao", "interpretar", "compreensao"],
+  "Gramática": ["gramatica", "concordancia", "ortografia", "verbo", "crase"],
+};
+CONTEUDO.forEach(([, assunto, palavrasChave, dicas]) => { SINONIMOS[assunto] = palavrasChave; DICAS[assunto] = dicas; });
+SINONIMOS["Estatística"] = ["estatistica", "mediana", "moda", "aritmetica"];
+DICAS_GERAIS.push("Faça revisões curtas 1 dia, 1 semana e 1 mês depois de estudar.", "Explique o assunto em voz alta, como se ensinasse um colega.", "Resolva questões de provas anteriores da sua escola.");
+const DISCIPLINAS = {
+  "Matemática": ["matematica"], "Língua Portuguesa": ["portugues"], "Programação": ["programacao"],
+  "Programação Web": ["programacao", "web"], "Análise e Projeto de Sistemas": ["analise"],
+  "Projeto Integrador": ["integrador"], "Inteligência Artificial": ["inteligencia", "artificial"],
+  "Inglês": ["ingles", "english"], "Física": ["fisica"], "Química": ["quimica"], "Biologia": ["biologia"],
+  "Geografia": ["geografia"], "História": ["historia"], "Educação Física": ["edfisica"]
+};
+function detectarDisciplinas(msg) {
+  const n = norm(msg).replace(/educacao fisica/g, "edfisica");
+  const exata = Object.keys(DISCIPLINAS).find(d => norm(d).replace(/educacao fisica/g, "edfisica") === n.trim());
+  if (exata) return [exata];
+  const ws = palavras(n);
+  const pts = Object.entries(DISCIPLINAS).map(([d, ks]) => [d, palavras(ks.join(" ")).filter(k => ws.some(w => forca(w, k) >= 0.8)).length]);
+  const mx = Math.max(0, ...pts.map(p => p[1]));
+  return mx ? pts.filter(p => p[1] === mx).map(p => p[0]) : [];
+}
+function detectarAssuntos(msg) {
+  const ws = palavras(msg);
+  const achados = [];
+  listaAssuntos().forEach(({ assunto }) => {
+    const ks = palavras((SINONIMOS[assunto] || [assunto]).join(" "));
+    const hit = new Set(ws.filter(w => ks.some(k => forca(w, k) >= 0.7)));
+    if (hit.size) achados.push({ assunto, hit });
+  });
+  // se um assunto acertou as mesmas palavras de outro e mais alguma, o outro sai (ex.: "revolução francesa")
+  return achados.filter(a => !achados.some(b => b !== a && b.hit.size > a.hit.size && [...a.hit].every(w => b.hit.has(w)))).map(a => a.assunto);
+}
+function detectarFormato(msg) {
+  const n = norm(msg).replace(/de texto/g, " ");
+  const achados = [];
+  if (/\b(video|videos|videoaula|videoaulas|assistir)\b/.test(n)) achados.push("vídeo");
+  if (/\b(resumo|resumos|texto|textos|ler|apostila)\b/.test(n)) achados.push("texto");
+  if (/\b(exercicio|exercicios|questao|questoes|praticar|treinar|lista)\b/.test(n)) achados.push("exercício");
+  return achados.length === 1 ? achados[0] : null;
+}
+function detectarNivel(msg) {
+  const n = norm(msg);
+  if (/\b(nada|zero|nunca|iniciante|basico|perdido)\b|nao (entendo|sei|consigo)|do inicio/.test(n)) return "básico";
+  if (/\b(quase|revisar|revisao|avancado|aprofundar|desafio|desafios)\b/.test(n)) return "avançado";
+  return null;
+}
+function responder(msg, ctx) {
+  const n = norm(msg);
+  const assuntos = detectarAssuntos(msg), formato = detectarFormato(msg), nivel = detectarNivel(msg);
+  let A = assuntos, usouContexto = false;
+  if (!A.length && ctx.assuntos && ctx.assuntos.length && (formato || nivel)) { A = ctx.assuntos; usouContexto = true; }
+  if (!A.length) {
+    if (/^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n)) return { tipo: "saudacao" };
+    if (/obrigad|valeu/.test(n)) return { tipo: "obrigado" };
+    if (/\b(ajuda|ajudar|materias|disciplinas)\b|o que (voce|vc) (sabe|faz)/.test(n)) return { tipo: "ajuda" };
+    const ds = detectarDisciplinas(msg);
+    if (/como estudar|dica|prova|foco|concentr|organizar|rotina|procrastin|memoriz/.test(n)) return { tipo: "dicas", disciplinas: ds };
+    if (ds.length) return { tipo: "menu", disciplinas: ds, itens: listaAssuntos().filter(a => ds.includes(a.disciplina)) };
+    return { tipo: "nao-entendi", consulta: msg };
+  }
+  const f = formato || (usouContexto ? ctx.formato : null) || "qualquer", nv = nivel || (usouContexto ? ctx.nivel : null) || "intermediário";
+  const plano = montarPlano(A.map(a => ({ assunto: a, nivel: nv })), f);
+  return { tipo: "plano", assuntos: A, formato: f, nivel: nv, plano, usouContexto,
+           disse: { formato: !!formato, nivel: !!nivel }, ctx: { assuntos: A, formato: f, nivel: nv } };
+}
+// ---- Recursos reais (links conferidos nas buscas) ----
+const RECURSOS = {
+  "Funções": [
+    { tipo: "vídeo", titulo: "Função do 1º grau: aula 1 do professor Ferretto (sugestão: de 1:00 a 12:30)", fonte: "YouTube",
+      url: "https://www.youtube.com/watch?v=hdMFlAv5GkU", embed: "https://www.youtube-nocookie.com/embed/hdMFlAv5GkU?start=60" },
+    { tipo: "texto", titulo: "Função afim (função do 1º grau)", fonte: "Toda Matéria", url: "https://www.todamateria.com.br/funcao-afim/" }
+  ],
+  "Geometria": [
+    { tipo: "texto", titulo: "Geometria plana", fonte: "Toda Matéria", url: "https://www.todamateria.com.br/geometria-plana/" }
+  ],
+  "Python": [
+    { tipo: "vídeo", titulo: "Curso de Python 3 – Mundo 1: Fundamentos (playlist)", fonte: "Curso em Vídeo, YouTube",
+      url: "https://www.youtube.com/playlist?list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
+      embed: "https://www.youtube-nocookie.com/embed/videoseries?list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6" }
+  ]
+};
+function urlBusca(formato, consulta) {
+  const e = encodeURIComponent;
+  if (formato === "vídeo") return "https://www.youtube.com/results?search_query=" + e(consulta + " aula");
+  if (formato === "texto") return "https://www.google.com/search?q=" + e(consulta + " resumo");
+  return "https://www.google.com/search?q=" + e(consulta + " exercícios resolvidos");
+}
+/*FIM-MODELO*/
+
+// ================= Interface =================
+if (typeof document !== "undefined") {
+const $ = id => document.getElementById(id);
+const esc = t => { const d = document.createElement("div"); d.textContent = String(t); return d.innerHTML; };
+
+function mostrarAba(nome) {
+  ["aluno", "estudo", "assistente", "prof"].forEach(n => {
+    $("tela-" + n).hidden = n !== nome;
+    $("aba-" + n).setAttribute("aria-selected", n === nome);
+  });
+  if (nome === "prof") carregarProfessor();
+}
+$("aba-aluno").onclick = () => mostrarAba("aluno");
+$("aba-estudo").onclick = () => mostrarAba("estudo");
+$("aba-assistente").onclick = () => { mostrarAba("assistente"); $("msg").focus(); };
+$("aba-prof").onclick = () => mostrarAba("prof");
+
+$("opcoes-estudo").innerHTML = listaAssuntos().map((a, i, todos) => `
+  ${i === 0 || todos[i - 1].disciplina !== a.disciplina ? `<h3 class="grupo-disc">${esc(a.disciplina)}</h3>` : ""}<div class="opcao"><input type="checkbox" id="ck${i}" data-assunto="${esc(a.assunto)}">
+  <label for="ck${i}" style="font-weight:400"><strong>${esc(a.assunto)}</strong> <span class="meta">(${esc(a.disciplina)})</span></label>
+  <select aria-label="Seu nível em ${esc(a.assunto)}" id="nv${i}">
+    <option value="básico">Nunca estudei</option><option value="intermediário" selected>Tenho dúvidas</option><option value="avançado">Quase lá</option>
+  </select></div>`).join("");
+
+$("gerar-plano").onclick = () => {
+  const itens = [...document.querySelectorAll("#opcoes-estudo input:checked")].map(ck =>
+    ({ assunto: ck.dataset.assunto, nivel: $("nv" + ck.id.slice(2)).value }));
+  if (!itens.length) { $("plano").innerHTML = `<div class="vazio">Marque pelo menos um assunto.</div>`; return; }
+  const plano = montarPlano(itens, $("formato-estudo").value);
+  const total = plano.reduce((s, b) => s + b.minutos, 0);
+  $("plano").innerHTML = `<h2>Seu plano de estudo</h2><p class="meta">Ordem sugerida: do assunto em que você está mais perdido para o mais tranquilo. Tempo total dos materiais: cerca de ${total} min.</p>` +
+    plano.map((b, i) => `
+    <article class="plano-bloco">
+      <h3>${i + 1}. ${esc(b.assunto)} <span class="meta">(${esc(b.disciplina)})</span></h3>
+      <h4>Como estudar</h4><ul>${b.dicas.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+      ${htmlRecursos(b.assunto)}
+      <h4>Mais materiais indicados</h4><ul>${b.materiais.map(m => `<li>${esc(m.titulo)} <span class="meta">· ${esc(m.formato)} · ${esc(m.nivel)} · ${m.duracao_min} min</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul>
+    </article>`).join("") +
+    `<div class="plano-bloco"><h3>Dicas para qualquer assunto</h3><ul>${DICAS_GERAIS.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>
+     <p class="meta">As dicas são regras escritas pela equipe; os materiais são ordenados pelo modelo, com base no seu nível, no seu formato preferido e nas avaliações dos alunos.</p>`;
+};
+
+$("seletor").innerHTML = alunos.map(a => `<option value="${esc(a.aluno_id)}">${esc(a.nome)} (${esc(a.turma)})</option>`).join("");
+
+function carregarAluno() {
+  const id = $("seletor").value, p = perfil(id), recs = recomendar(id);
+  const chips = p.dificuldades.length
+    ? p.dificuldades.map(d => `<span class="chip">${esc(d.assunto)} · ${f1(d.nota)}</span>`).join("")
+    : "Nenhuma dificuldade encontrada.";
+  $("perfil").innerHTML = `Formato preferido: <strong>${esc(p.formato_preferido)}</strong><br>Assuntos para reforçar: ${chips}`;
+  $("lista").innerHTML = recs.length ? recs.map(m => `
+    <article class="material">
+      <h3>${esc(m.titulo)}</h3>
+      <div class="meta">${esc(m.disciplina)} · ${esc(m.formato)} · ${esc(m.nivel)} · ${m.duracao_min} min</div>
+      <p class="motivo">${esc(m.motivo)}</p>
+      <div class="acoes">
+        <button class="util" data-id="${m.material_id}" data-nota="5">Foi útil</button>
+        <button class="nao" data-id="${m.material_id}" data-nota="1">Não ajudou</button>
+      </div>
+    </article>`).join("") : `<div class="vazio">Você já usou todos os materiais disponíveis.</div>`;
+}
+$("seletor").onchange = carregarAluno;
+$("lista").onclick = ev => {
+  const b = ev.target.closest("button[data-id]"); if (!b) return;
+  registrar($("seletor").value, Number(b.dataset.id), Number(b.dataset.nota));
+  carregarAluno();
+};
+function carregarProfessor() {
+  const d = painelProfessor();
+  $("assuntos").innerHTML = d.assuntos.map(a => `
+    <div class="barra-linha"><span>${esc(a.assunto)} <span class="meta">(${esc(a.disciplina)})</span></span>
+    <div class="barra"><div class="${a.media < 6 ? "baixa" : ""}" style="width:${a.media * 10}%"></div></div>
+    <span>média ${f1(a.media)} · ${a.dificuldade} alunos</span></div>`).join("");
+  $("melhores").innerHTML = d.melhores.length
+    ? `<table><tr><th>Material</th><th>Formato</th><th>Média</th><th>Avaliações</th></tr>` +
+      d.melhores.map(m => `<tr><td>${esc(m.titulo)}</td><td>${esc(m.formato)}</td><td>${f1(m.media)}</td><td>${m.n}</td></tr>`).join("") + `</table>`
+    : `<div class="vazio">Ainda não há avaliações suficientes.</div>`;
+}
+$("reset").onclick = () => {
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  interacoes = DADOS.interacoes.map(x => ({ ...x }));
+  carregarAluno(); if (!$("tela-prof").hidden) carregarProfessor();
+};
+carregarAluno();
+
+// ---- Recursos reais na interface ----
+const ROTULO_BUSCA = { "vídeo": "ver videoaulas", "texto": "ver resumos", "exercício": "ver exercícios" };
+function linkMaterial(m, assunto) {
+  return `<a href="${urlBusca(m.formato, assunto + " " + m.disciplina)}" target="_blank" rel="noopener">${ROTULO_BUSCA[m.formato]}</a>`;
+}
+function htmlRecursos(assunto) {
+  const diretos = RECURSOS[assunto] || [];
+  const q = assunto;
+  let h = "";
+  if (diretos.length) h += `<h4>Para abrir agora</h4><ul>` + diretos.map(r => `<li>${r.tipo === "vídeo" ? "Vídeo" : "Texto"}:
+    <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="meta">(${esc(r.fonte)})</span>
+    ${r.embed ? `<button class="ver" data-embed="${esc(r.embed)}">Assistir aqui</button><div class="player"></div>` : ""}</li>`).join("") + `</ul>`;
+  h += `<div class="links">Procurar mais:
+    <a href="${urlBusca("vídeo", q)}" target="_blank" rel="noopener">Videoaulas</a>
+    <a href="${urlBusca("texto", q)}" target="_blank" rel="noopener">Resumos</a>
+    <a href="${urlBusca("exercício", q)}" target="_blank" rel="noopener">Exercícios resolvidos</a></div>`;
+  return h;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button.ver"); if (!b) return;
+  const area = b.nextElementSibling;
+  if (area.firstChild) { area.innerHTML = ""; b.textContent = "Assistir aqui"; return; }
+  area.innerHTML = `<iframe src="${b.dataset.embed}" title="Vídeo" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><div class="meta">Se o vídeo não abrir aqui, use o link acima.</div>`;
+  b.textContent = "Fechar vídeo";
+});
+
+// ---- Aba Assistente (interface) ----
+let ctxChat = {};
+const VERBO = { "vídeo": "Assista", "texto": "Leia", "exercício": "Pratique" };
+const links = q => { const e = encodeURIComponent; return `<div class="links">Procurar mais na internet:
+  <a href="https://www.youtube.com/results?search_query=${e(q + " aula")}" target="_blank" rel="noopener">Videoaulas</a>
+  <a href="https://www.google.com/search?q=${e(q + " resumo")}" target="_blank" rel="noopener">Resumos</a>
+  <a href="https://www.google.com/search?q=${e(q + " exercícios resolvidos")}" target="_blank" rel="noopener">Exercícios resolvidos</a></div>`; };
+function adicionar(classe, html) {
+  const d = document.createElement("div"); d.className = "msg " + classe; d.innerHTML = html;
+  $("chat").appendChild(d); d.scrollIntoView({ block: "nearest" });
+}
+function htmlResposta(r) {
+  if (r.tipo === "saudacao")
+    return `<p>Olá! Me diga qual assunto está difícil para você, por exemplo: “tenho dificuldade em geometria”.</p>`;
+  const disc = [...new Set(listaAssuntos().map(a => a.disciplina))];
+  const botoes = nomes => `<div class="rapidas">${nomes.map(x => `<button data-a="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  if (r.tipo === "obrigado") return `<p>De nada! Se quiser estudar outro assunto, é só dizer.</p>`;
+  if (r.tipo === "ajuda")
+    return `<p>Eu conheço assuntos de ${disc.length} disciplinas. Escolha uma ou escreva o assunto, como “tenho dificuldade em trigonometria”.</p>${botoes(disc)}`;
+  if (r.tipo === "menu")
+    return `<p>Em <strong>${r.disciplinas.map(esc).join(" e ")}</strong> eu conheço estes assuntos. Qual deles está difícil para você?</p>${botoes(r.itens.map(a => a.assunto))}`;
+  if (r.tipo === "dicas")
+    return `<p>Algumas dicas gerais para estudar melhor:</p><ul>${DICAS_GERAIS.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` +
+      (r.disciplinas.length ? `<p>Quer um plano para algum assunto de ${r.disciplinas.map(esc).join(" e ")}?</p>${botoes(listaAssuntos().filter(a => r.disciplinas.includes(a.disciplina)).map(a => a.assunto))}`
+                            : `<p>Se me disser o assunto, eu monto um plano específico.</p>`);
+  if (r.tipo === "nao-entendi")
+    return `<p>Não reconheci o assunto. Eu conheço estas disciplinas, escolha uma:</p>${botoes(disc)}
+      <p>Se for outro assunto, você pode procurar na internet:</p>${links(r.consulta)}`;
+  const fmt = r.formato === "qualquer" ? "mostrar vários formatos" : `priorizar ${r.formato === "texto" ? "textos" : r.formato + "s"}`;
+  let h = `<p>${r.usouContexto ? "Certo, ajustei o plano." : "Entendi."} Assunto${r.assuntos.length > 1 ? "s" : ""}: <strong>${r.assuntos.map(esc).join(", ")}</strong>. Vou considerar o nível <strong>${esc(r.nivel)}</strong> e ${fmt}.</p>`;
+  r.plano.forEach(b => {
+    h += `<div class="bloco-ia"><h3>${esc(b.assunto)} <span class="meta">(${esc(b.disciplina)})</span></h3>
+      <h4>Como estudar</h4><ul>${b.dicas.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+      ${htmlRecursos(b.assunto)}
+      <h4>Mais materiais indicados</h4><ul>${b.materiais.map(m => `<li>${VERBO[m.formato]}: ${esc(m.titulo)} <span class="meta">(${esc(m.nivel)}, ${m.duracao_min} min)</span> · ${linkMaterial(m, b.assunto)}</li>`).join("")}</ul></div>`;
+  });
+  h += `<div class="como">Como o assistente decidiu: reconheceu o assunto pelas palavras da sua mensagem e ordenou os materiais pelo nível, pelo formato e pelas avaliações dos alunos (mesmo modelo do sistema). As dicas de estudo são regras escritas pela equipe.</div>`;
+  return h;
+}
+function enviar(texto) {
+  texto = texto.trim(); if (!texto) return;
+  adicionar("user", esc(texto));
+  const r = responder(texto, ctxChat);
+  if (r.tipo === "plano") ctxChat = r.ctx;
+  adicionar("bot", htmlResposta(r));
+  $("rapidas").innerHTML = r.tipo === "plano"
+    ? ["Só vídeos", "Só exercícios", "Só textos", "Não entendo nada", "Quero desafios"].map(t => `<button>${t}</button>`).join("") : "";
+  $("msg").value = "";
+}
+const FRASES = { "Só vídeos": "quero só vídeos", "Só exercícios": "quero só exercícios", "Só textos": "quero só textos",
+                 "Não entendo nada": "não entendo nada", "Quero desafios": "quero desafios" };
+$("enviar").onclick = () => enviar($("msg").value);
+$("msg").onkeydown = ev => { if (ev.key === "Enter") enviar($("msg").value); };
+$("rapidas").onclick = ev => { const b = ev.target.closest("button"); if (b) enviar(FRASES[b.textContent]); };
+adicionar("bot", `<p>Oi! Eu sou o assistente do EstudaMais. Me diga qual assunto está difícil, do seu jeito.</p>`);
+$("rapidas").innerHTML = ["Tenho dificuldade em trigonometria", "Não entendo nada de html, prefiro vídeo", "Como estudar para a prova de química?", "O que você sabe?"]
+  .map(t => `<button>${t}</button>`).join("");
+$("rapidas").onclick = ev => { const b = ev.target.closest("button"); if (b) enviar(FRASES[b.textContent] || b.textContent); };
+$("chat").onclick = ev => { const b = ev.target.closest("button[data-a]"); if (b) enviar(b.dataset.a); };
+}
+</script>
+</body>
+</html>
